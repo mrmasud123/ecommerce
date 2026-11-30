@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import {ThemeProvider} from "next-themes";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 
@@ -20,17 +19,9 @@ export default function RootLayout({
         <html
             lang="en"
             className={cn("h-full antialiased", "font-sans", geist.variable)}
-            suppressHydrationWarning
         >
         <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
-        <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-        >
-            {children}
-        </ThemeProvider>
+        {children}
         </body>
         </html>
     )

@@ -12,7 +12,6 @@ import {
   ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
-import {ModeToggle} from "@/components/toggle-button"; 
 import NavLink from "./NavLink";
 
 const navLinks = [
@@ -88,7 +87,6 @@ export default function Header() {
           >
             <Search size={22} />
           </button>
-          {/* <ModeToggle /> */}
           <Link
             href="/login"
             className="items-center gap-2 text-sm font-medium text-ink hover:text-brand md:flex"
