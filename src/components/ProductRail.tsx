@@ -58,14 +58,19 @@ export default function ProductRail({
     drag.current.moved = false;
     drag.current.startX = e.clientX;
     drag.current.startScroll = scroller.current.scrollLeft;
-    scroller.current.setPointerCapture(e.pointerId);
-    setIsDragging(true);
+    // Don't capture the pointer yet: capturing retargets the click to the
+    // scroller, so links inside the cards would never receive it.
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!draggable || !drag.current.active || !scroller.current) return;
     const dx = e.clientX - drag.current.startX;
-    if (Math.abs(dx) > 4) drag.current.moved = true;
+    if (!drag.current.moved && Math.abs(dx) > 4) {
+      drag.current.moved = true;
+      scroller.current.setPointerCapture(e.pointerId);
+      setIsDragging(true);
+    }
+    if (!drag.current.moved) return;
     scroller.current.scrollLeft = drag.current.startScroll - dx;
   };
 

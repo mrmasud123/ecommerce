@@ -9,11 +9,13 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <div className="group relative flex w-50 shrink-0 flex-col rounded-2xl border border-line bg-surface p-2.5 transition hover:shadow-lg hover:shadow-brand/5 sm:w-70 sm:p-3">
       <div className="relative">
-        <ProductThumb
-          hue={product.hue}
-          icon={product.icon}
-          className="aspect-square w-full"
-        />
+        <Link href={`/shop/product-details`} aria-label={product.name} draggable={false}>
+          <ProductThumb
+            hue={product.hue}
+            icon={product.icon}
+            className="aspect-square w-full"
+          />
+        </Link>
 
         {product.badge && (
           <span
