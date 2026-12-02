@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Same brand colors as the storefront (apps/web) */
+:root {
+  --color-primary: #159457;
+  --color-primary-dark: #0e7a45;
+  --color-primary-light: #e7f6ee;
+  --color-ink: #16302a;
+  --color-muted: #6b7d78;
+  --color-line: #e6ece9;
+  --color-sale: #e6432b;
+}
+
+@theme inline {
+  --color-brand: var(--color-primary);
+  --color-brand-dark: var(--color-primary-dark);
+  --color-brand-light: var(--color-primary-light);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-line: var(--color-line);
+  --color-sale: var(--color-sale);
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background: #f6f8f7;
+  color: var(--color-ink);
+}

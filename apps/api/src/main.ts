@@ -1,0 +1,18 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  // Every route lives under /api, e.g. GET /api/products
+  app.setGlobalPrefix('api');
+
+  // Allow the storefront (web) and the admin panel to call this API from the browser.
+  app.enableCors({
+    origin: (process.env.CORS_ORIGINS ?? 'http://localhost:3000,http://localhost:3001').split(','),
+    credentials: true,
+  });
+
+  await app.listen(process.env.PORT ?? 4000);
+}
+await bootstrap();

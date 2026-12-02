@@ -1,0 +1,13 @@
+{
+  "name": "@ecommerce/types",
+  "version": "0.0.1",
+  "private": true,
+  "description": "TypeScript types shared by web, admin and api",
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  }
+}

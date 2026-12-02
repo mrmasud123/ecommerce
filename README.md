@@ -1,60 +1,51 @@
-# Sellzy Clone (Next.js + Tailwind CSS)
+# Ecommerce (multi-vendor)
 
-A homepage clone of the Sellzy multipurpose eCommerce template, rebuilt with
-**Next.js 15 (App Router)**, **TypeScript**, and **Tailwind CSS v4**.
+One repository, three apps:
 
-## What's included
-- Sticky header: top utility bar, logo, search, account/wishlist/cart, full nav row, mobile drawer
-- Auto-playing hero slider (4 promotional slides) with manual controls
-- Feature strip (Free Shipping / 24x7 Support / 30 Days Return / Secure Payment)
-- Horizontally scrollable product rails (Daily Discount, Best Selling, Top Rated, Newly Launched)
-- Shop-by-category rail
-- Promo banner grid
-- "Hot Deals This Week" section with a live countdown timer
-- Blog preview grid
-- Newsletter signup
-- Footer with link columns and contact info
-- Mobile bottom navigation bar
+| App | Folder | Stack | Dev URL |
+|---|---|---|---|
+| Storefront (customers + vendors) | `apps/web` | Next.js | http://localhost:3000 |
+| Admin panel | `apps/admin` | Next.js | http://localhost:3001 |
+| API | `apps/api` | NestJS | http://localhost:4000/api |
 
-## Notes on assets
-This environment could not reach the original `sellzy-preview.netlify.app` image
-assets, so product/category/hero imagery uses lightweight color + emoji
-placeholders that follow the same layout, sizing, and card structure as the
-original. Swap `ProductThumb` (and the hero/category art) for real product
-photography whenever you're ready — the component API (`hue`, `icon`) can be
-switched to an `<Image />` without touching layout code.
+Shared code lives in `packages/` (`packages/types` holds the TypeScript types all three apps use).
+
+## Database (first time only)
+
+The API uses PostgreSQL through Prisma. Create the database user and database once
+(the password is read from `apps/api/.env`):
+
+```bash
+cd apps/api
+PASS=$(grep ^DATABASE_URL .env | sed -E 's#.*://ecommerce:([^@]*)@.*#\1#')
+sudo -u postgres psql -c "CREATE ROLE ecommerce WITH LOGIN CREATEDB PASSWORD '$PASS';" \
+                      -c "CREATE DATABASE ecommerce OWNER ecommerce;"
+cd ../..
+npm run db:migrate --workspace=api   # creates the tables
+```
+
+After changing `apps/api/prisma/schema.prisma`, run `npm run db:migrate --workspace=api` again.
+`npm run db:studio --workspace=api` opens a browser view of the data.
 
 ## Getting started
 
 ```bash
-npm install
-npm run dev
+npm install          # once, at the root — installs every app
+npm run dev          # runs web, admin and api together
 ```
 
-Then open http://localhost:3000.
+Or run one app at a time:
 
-## Project structure
-
+```bash
+npm run dev:web
+npm run dev:admin
+npm run dev:api
 ```
-src/
-  app/
-    layout.tsx       Root layout, metadata
-    page.tsx          Homepage composition
-    globals.css        Design tokens (colors, fonts) + Tailwind
-  components/
-    Header.tsx
-    HeroSlider.tsx
-    FeatureStrip.tsx
-    CategoryRail.tsx
-    ProductCard.tsx
-    ProductRail.tsx
-    ProductThumb.tsx
-    PromoBanners.tsx
-    HotDeals.tsx
-    BlogSection.tsx
-    Newsletter.tsx
-    Footer.tsx
-    MobileBottomNav.tsx
-  lib/
-    data.ts            Sample product/category/hero data
+
+Copy each app's `.env.example` to `.env` (API) or `.env.local` (Next.js apps) if you need to change the defaults.
+
+## Adding a package to one app
+
+```bash
+npm install <package> --workspace=admin
 ```
