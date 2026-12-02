@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Paginated, Product } from '@ecommerce/types';
 
-// Temporary in-memory data. Replace with a database (Prisma + PostgreSQL) later.
+// Temporary in-memory data. Replace with a products table in PostgreSQL later.
 const products: Product[] = [
   {
     id: 'p-1',

@@ -1,22 +1,50 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import type { PublicUser } from '@ecommerce/types';
-import type { User } from '../generated/prisma/client.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { DatabaseService } from '../database/database.service.js';
+import type { User, UserRow } from './user.types.js';
+
+const USER_COLUMNS = 'id, name, email, password_hash, role, created_at, updated_at';
+
+// PostgreSQL error code for "duplicate value in a UNIQUE column"
+const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly db: DatabaseService) {}
 
-  findByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } });
+  async findByEmail(email: string): Promise<User | null> {
+    const row = await this.db.queryOne<UserRow>(
+      `SELECT ${USER_COLUMNS} FROM users WHERE email = $1`,
+      [email],
+    );
+    return row ? toUser(row) : null;
   }
 
-  findById(id: string) {
-    return this.prisma.user.findUnique({ where: { id } });
+  async findById(id: string): Promise<User | null> {
+    const row = await this.db.queryOne<UserRow>(
+      `SELECT ${USER_COLUMNS} FROM users WHERE id = $1`,
+      [id],
+    );
+    return row ? toUser(row) : null;
   }
 
-  create(data: { name: string; email: string; passwordHash: string }) {
-    return this.prisma.user.create({ data });
+  async create(data: { name: string; email: string; passwordHash: string }): Promise<User> {
+    try {
+      const row = await this.db.queryOne<UserRow>(
+        `INSERT INTO users (id, name, email, password_hash, updated_at)
+         VALUES ($1, $2, $3, $4, CURRENT_TIMESTAMP)
+         RETURNING ${USER_COLUMNS}`,
+        [randomUUID(), data.name, data.email, data.passwordHash],
+      );
+      return toUser(row!);
+    } catch (error) {
+      // Two signups with the same email at the same moment: the UNIQUE constraint catches the second.
+      if ((error as { code?: string }).code === UNIQUE_VIOLATION) {
+        throw new ConflictException('An account with this email already exists');
+      }
+      throw error;
+    }
   }
 
   // Strip private fields (password hash) before sending a user to a client.
@@ -29,4 +57,17 @@ export class UsersService {
       createdAt: user.createdAt.toISOString(),
     };
   }
+}
+
+// snake_case database row → camelCase object
+function toUser(row: UserRow): User {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    passwordHash: row.password_hash,
+    role: row.role,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
 }

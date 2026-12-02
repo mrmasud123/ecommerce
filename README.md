@@ -12,20 +12,28 @@ Shared code lives in `packages/` (`packages/types` holds the TypeScript types al
 
 ## Database (first time only)
 
-The API uses PostgreSQL through Prisma. Create the database user and database once
-(the password is read from `apps/api/.env`):
+The API talks to PostgreSQL with plain SQL through the `pg` package (no ORM).
+Create the database user and database once (the password is read from `apps/api/.env`):
 
 ```bash
 cd apps/api
 PASS=$(grep ^DATABASE_URL .env | sed -E 's#.*://ecommerce:([^@]*)@.*#\1#')
-sudo -u postgres psql -c "CREATE ROLE ecommerce WITH LOGIN CREATEDB PASSWORD '$PASS';" \
+sudo -u postgres psql -c "CREATE ROLE ecommerce WITH LOGIN PASSWORD '$PASS';" \
                       -c "CREATE DATABASE ecommerce OWNER ecommerce;"
 cd ../..
 npm run db:migrate --workspace=api   # creates the tables
 ```
 
-After changing `apps/api/prisma/schema.prisma`, run `npm run db:migrate --workspace=api` again.
-`npm run db:studio --workspace=api` opens a browser view of the data.
+### Changing the database
+
+Tables are created by the SQL files in `apps/api/db/migrations/`, applied in filename order.
+To change the database, add the next numbered file (for example `002_create_products.sql`)
+and run `npm run db:migrate --workspace=api` again. Each file runs only once; applied files are
+recorded in the `schema_migrations` table. Never edit a file that has already been applied.
+
+Queries live in the services (for example `apps/api/src/users/users.service.ts`) and go through
+`DatabaseService` (`apps/api/src/database/database.service.ts`). Always pass values as `$1, $2, ...`
+parameters, never by pasting them into the SQL string.
 
 ## Getting started
 
