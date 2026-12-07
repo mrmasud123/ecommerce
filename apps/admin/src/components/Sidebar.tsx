@@ -2,27 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Store,
-  Users,
-  BarChart3,
-  Settings,
-} from "lucide-react";
+import { LogOut } from "lucide-react";
+import { adminLogoutAction } from "@/app/actions/auth";
+import { navLinks } from "@/lib/nav";
 
-const links = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/products", label: "Products", icon: Package },
-  { href: "/orders", label: "Orders", icon: ShoppingCart },
-  { href: "/vendors", label: "Vendors", icon: Store },
-  { href: "/customers", label: "Customers", icon: Users },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
-  { href: "/settings", label: "Settings", icon: Settings },
-];
-
-export default function Sidebar() {
+export default function Sidebar({ admin }: { admin: { name: string; email: string } }) {
   const pathname = usePathname();
 
   return (
@@ -35,7 +19,7 @@ export default function Sidebar() {
       </Link>
 
       <nav className="space-y-1">
-        {links.map(({ href, label, icon: Icon }) => {
+        {navLinks.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
             <Link
@@ -51,6 +35,22 @@ export default function Sidebar() {
           );
         })}
       </nav>
+
+      <div className="mt-auto border-t border-line pt-4">
+        <div className="px-2">
+          <p className="truncate text-sm font-semibold">{admin.name}</p>
+          <p className="truncate text-xs text-muted">{admin.email}</p>
+        </div>
+        <form action={adminLogoutAction} className="mt-3">
+          <button
+            type="submit"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-500 transition-colors hover:bg-rose-50"
+          >
+            <LogOut size={16} />
+            Log out
+          </button>
+        </form>
+      </div>
     </aside>
   );
 }

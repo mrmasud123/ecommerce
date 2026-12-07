@@ -1,119 +1,81 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Reveal from "@/components/Reveal";
-import { Heart, ShieldCheck, Truck } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import Newsletter from "@/components/Newsletter";
-import MobileBottomNav from "@/components/MobileBottomNav";
+import { Banknote, ShieldCheck, Truck, RotateCcw } from "lucide-react";
+import PageShell from "@/components/content/PageShell";
+import { categories } from "@/lib/data";
+import { categoryStyle } from "@/lib/category-style";
+import { site } from "@/lib/site";
 
-const stats = [
-  { value: "50K+", label: "Happy customers" },
-  { value: "1.2K+", label: "Products listed" },
-  { value: "300+", label: "Trusted vendors" },
-  { value: "8", label: "Years in business" },
-];
+export const metadata: Metadata = { title: "About Us" };
 
-const values = [
-  { icon: Heart, title: "Wellness first", desc: "Every product is chosen with your health in mind, not just margins." },
-  { icon: ShieldCheck, title: "Verified vendors", desc: "Every shop on Sellzy is vetted before their first listing goes live." },
-  { icon: Truck, title: "Fast, honest delivery", desc: "Real delivery windows, no surprise delays hidden in fine print." },
+const promises = [
+  { icon: ShieldCheck, title: "Quality checked", desc: "We pick useful, well-made products and check them before they ship." },
+  { icon: Banknote, title: "Cash on Delivery", desc: "Pay when the product reaches your door, anywhere in Bangladesh." },
+  { icon: Truck, title: "Delivery all over Bangladesh", desc: `${site.delivery.insideDhaka.time} inside Dhaka, ${site.delivery.outsideDhaka.time} outside Dhaka.` },
+  { icon: RotateCcw, title: `${site.returns.days}-day easy return`, desc: "Damaged, faulty or wrong item? We will replace it or refund you." },
 ];
 
 export default function AboutPage() {
   return (
-    <>
-      <Header />
-      <main>
-        {/* Hero */}
-        <section className="bg-ink text-white">
-          <div className="container-x py-20 text-center">
-            <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand">About Sellzy</p>
-              <h1 className="mx-auto mt-3 max-w-2xl text-3xl font-extrabold sm:text-4xl">
-                A marketplace built around one idea: shopping for your health shouldn&apos;t be hard.
-              </h1>
-              <p className="mx-auto mt-4 max-w-xl text-sm text-white/60">
-                We connect trusted local vendors with people looking for honest wellness,
-                beauty, and everyday essentials — all in one place.
-              </p>
-            </Reveal>
+    <PageShell
+      title="About Us"
+      intro={`${site.name} brings smart, practical products for everyday life to customers all over Bangladesh.`}
+    >
+      {/* TODO: client — replace with the real story of Alimon Express. */}
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div className="space-y-4 text-sm leading-relaxed text-muted sm:text-base">
+          <h2 className="text-xl font-bold text-ink">Who we are</h2>
+          <p>
+            {site.name} is an online store based in Bangladesh. We find products that make daily life easier — for
+            your kitchen, your home, your work and the people you care about — and deliver them to your door.
+          </p>
+          <p>
+            We keep things simple: clear prices in Taka, honest product descriptions, Cash on Delivery, and a support
+            team you can call when you need help.
+          </p>
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-ink">What we sell</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {categories.map((c) => {
+              const s = categoryStyle[c.slug];
+              return (
+                <Link
+                  key={c.slug}
+                  href={`/shop?category=${c.slug}`}
+                  className="flex flex-col items-center gap-2 rounded-2xl border border-line p-4 text-center text-xs font-semibold text-ink hover:border-brand"
+                >
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br ${s.tile}`}>
+                    <s.icon size={20} className={s.iconColor} />
+                  </span>
+                  {c.name}
+                </Link>
+              );
+            })}
           </div>
-        </section>
+        </div>
+      </div>
 
-        {/* Stats */}
-        <section className="container-x -mt-10 pb-16">
-          <Reveal>
-            <div className="grid grid-cols-2 gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.15)] sm:grid-cols-4">
-              {stats.map((s) => (
-                <div key={s.label} className="text-center">
-                  <p className="text-2xl font-extrabold text-ink">{s.value}</p>
-                  <p className="mt-1 text-xs text-gray-500">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-
-        {/* Story */}
-        <section className="container-x pb-16">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-            <Reveal direction="right">
-              <div className="flex aspect-[4/3] items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-100 to-emerald-50 text-8xl">
-                🌿
-              </div>
-            </Reveal>
-            <Reveal direction="left">
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand">Our story</p>
-              <h2 className="mt-2 text-2xl font-extrabold text-ink">Started in a small pharmacy, grown into a marketplace</h2>
-              <p className="mt-4 text-sm leading-relaxed text-gray-500">
-                Sellzy began as a single neighborhood pharmacy that couldn&apos;t keep up with demand
-                for reliable, well-priced wellness products. Today it&apos;s a home for hundreds of
-                independent vendors — but the standard hasn&apos;t changed: real products, real
-                reviews, real people behind every order.
-              </p>
-            </Reveal>
+      <h2 className="mt-14 text-xl font-bold text-ink">Our promise</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {promises.map((p) => (
+          <div key={p.title} className="rounded-2xl border border-line p-5">
+            <p.icon size={22} className="text-brand" />
+            <h3 className="mt-3 font-semibold text-ink">{p.title}</h3>
+            <p className="mt-1 text-sm text-muted">{p.desc}</p>
           </div>
-        </section>
+        ))}
+      </div>
 
-        {/* Values */}
-        <section className="bg-gray-50 py-16">
-          <div className="container-x">
-            <Reveal>
-              <h2 className="text-center text-2xl font-extrabold text-ink">What we stand for</h2>
-            </Reveal>
-            <div className="mt-10 grid gap-6 sm:grid-cols-3">
-              {values.map((v, i) => (
-                <Reveal key={v.title} delay={i * 0.1}>
-                  <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink/5">
-                      <v.icon size={20} className="text-ink" />
-                    </div>
-                    <h3 className="mt-4 font-semibold text-ink">{v.title}</h3>
-                    <p className="mt-2 text-sm text-gray-500">{v.desc}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-
-        <section className="container-x py-16 text-center">
-          <Reveal>
-            <h2 className="text-2xl font-extrabold text-ink">Ready to shop with people you can trust?</h2>
-            <Link
-              href="/shop"
-              className="mt-6 inline-block rounded-full bg-ink px-8 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
-            >
-              Browse the shop
-            </Link>
-          </Reveal>
-        </section>
-      </main>
-      
-      <Newsletter />
-      <Footer />
-      <MobileBottomNav />
-    </>
+      <div className="mt-14 flex flex-col items-start gap-4 rounded-2xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div>
+          <h2 className="text-lg font-bold">Have a question?</h2>
+          <p className="mt-1 text-sm text-white/60">Our team is here {site.contact.hours}.</p>
+        </div>
+        <Link href="/contact" className="rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white hover:bg-brand-dark">
+          Contact Us
+        </Link>
+      </div>
+    </PageShell>
   );
 }

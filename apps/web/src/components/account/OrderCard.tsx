@@ -2,17 +2,10 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ChevronDown,
-  Truck,
-  MapPin,
-  CreditCard,
-  Package,
-  RotateCcw,
-  FileText,
-  XCircle,
-} from "lucide-react";
+import { ChevronDown, Truck, MapPin, CreditCard, Package, XCircle } from "lucide-react";
+import ProductImage from "../ProductImage";
 import type { Order } from "@/lib/orders";
+import { formatBDT } from "@/lib/format";
 
 const statusStyle: Record<Order["status"], string> = {
   Delivered: "bg-emerald-50 text-emerald-600",
@@ -43,7 +36,7 @@ export default function OrderCard({ order }: { order: Order }) {
             <Package size={18} className="text-ink" />
           </div>
           <div>
-            <p className="font-semibold text-ink">{order.id}</p>
+            <p className="font-semibold text-ink">#{order.id}</p>
             <p className="text-xs text-gray-400">
               Placed on {order.date} · {order.items.length} item{order.items.length > 1 ? "s" : ""}
             </p>
@@ -54,7 +47,7 @@ export default function OrderCard({ order }: { order: Order }) {
           <span className={`rounded-full px-3 py-1 text-xs font-medium ${statusStyle[order.status]}`}>
             {order.status}
           </span>
-          <span className="font-semibold text-ink">${order.total.toFixed(2)}</span>
+          <span className="font-semibold text-ink">{formatBDT(order.total)}</span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }}>
             <ChevronDown size={16} className="text-gray-400" />
           </motion.span>
@@ -115,22 +108,40 @@ export default function OrderCard({ order }: { order: Order }) {
               {/* Items */}
               <div className="space-y-3">
                 {order.items.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3">
-                    <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${item.hue} text-2xl`}>
-                      {item.icon}
-                    </div>
-                    <div className="flex-1">
+                  <div key={item.slug} className="flex items-center gap-3">
+                    <ProductImage
+                      src={item.image}
+                      alt={item.name}
+                      category={item.category}
+                      className="h-14 w-14 shrink-0 rounded-lg"
+                      iconSize={22}
+                      sizes="56px"
+                    />
+                    <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-sm font-medium text-ink">{item.name}</p>
                       <p className="text-xs text-gray-400">
-                        {item.color} · {item.size} · Qty {item.qty}
+                        {formatBDT(item.price)} × {item.qty}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold text-ink">
-                      ${(item.price * item.qty).toFixed(2)}
-                    </span>
+                    <span className="text-sm font-semibold text-ink">{formatBDT(item.price * item.qty)}</span>
                   </div>
                 ))}
               </div>
+
+              <dl className="mt-4 space-y-1 border-t border-gray-100 pt-4 text-xs text-gray-500">
+                <div className="flex justify-between">
+                  <dt>Subtotal</dt>
+                  <dd>{formatBDT(order.subtotal)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Delivery</dt>
+                  <dd>{formatBDT(order.deliveryCharge)}</dd>
+                </div>
+                <div className="flex justify-between text-sm font-semibold text-ink">
+                  <dt>Total</dt>
+                  <dd>{formatBDT(order.total)}</dd>
+                </div>
+              </dl>
 
               {/* Address + payment */}
               <div className="mt-5 grid gap-3 border-t border-gray-100 pt-5 sm:grid-cols-2">
@@ -144,20 +155,6 @@ export default function OrderCard({ order }: { order: Order }) {
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="mt-5 flex flex-wrap gap-2">
-                <button className="flex items-center gap-1.5 rounded-full border border-gray-200 px-4 py-2 text-xs font-semibold text-gray-600 hover:border-ink hover:text-ink">
-                  <FileText size={13} /> View invoice
-                </button>
-                <button className="flex items-center gap-1.5 rounded-full border border-gray-200 px-4 py-2 text-xs font-semibold text-gray-600 hover:border-ink hover:text-ink">
-                  <RotateCcw size={13} /> Reorder
-                </button>
-                {order.status === "Processing" && (
-                  <button className="flex items-center gap-1.5 rounded-full border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-50">
-                    <XCircle size={13} /> Cancel order
-                  </button>
-                )}
-              </div>
             </div>
           </motion.div>
         )}

@@ -1,7 +1,10 @@
+import Link from "next/link";
+import { Plus } from "lucide-react";
 import { connection } from "next/server";
 import type { Paginated, Product, ProductStatus } from "@ecommerce/types";
 import PageHeader from "@/components/PageHeader";
 import { apiGet } from "@/lib/api";
+import { requireAdmin } from "@/lib/session";
 
 const statusStyle: Record<ProductStatus, string> = {
   ACTIVE: "bg-emerald-50 text-emerald-600",
@@ -13,6 +16,7 @@ const statusStyle: Record<ProductStatus, string> = {
 export default async function ProductsPage() {
   // Always load fresh data from the API on each request (never at build time).
   await connection();
+  await requireAdmin();
 
   let data: Paginated<Product> | null = null;
   try {
@@ -23,7 +27,21 @@ export default async function ProductsPage() {
 
   return (
     <>
-      <PageHeader title="Products" subtitle="All products from every vendor." />
+      <PageHeader
+        title="Products"
+        subtitle="All products from every vendor."
+        action={
+          <Link
+            href="/products/newproduct"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/90 active:scale-[0.99]"
+          >
+            <Plus size={16} aria-hidden />
+            Create product
+          </Link>
+        }
+      />
+
+
 
       {!data ? (
         <div className="rounded-2xl border border-sale/30 bg-white p-6 text-sm text-sale">

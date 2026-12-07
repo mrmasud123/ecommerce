@@ -35,6 +35,20 @@ Queries live in the services (for example `apps/api/src/users/users.service.ts`)
 `DatabaseService` (`apps/api/src/database/database.service.ts`). Always pass values as `$1, $2, ...`
 parameters, never by pasting them into the SQL string.
 
+## Admin access
+
+The admin panel (http://localhost:3001) only lets in accounts with the `ADMIN` role.
+To make yourself an admin:
+
+1. Sign up on the website: http://localhost:3000/signup
+2. Promote that account (from the repo root):
+
+   ```bash
+   npm run make-admin --workspace=api -- you@example.com
+   ```
+
+3. Log in at http://localhost:3001/login with the same email and password.
+
 ## Getting started
 
 ```bash

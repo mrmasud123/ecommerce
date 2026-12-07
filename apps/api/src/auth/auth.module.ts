@@ -10,6 +10,7 @@ import { AuthService } from './auth.service.js';
   imports: [
     UsersModule,
     JwtModule.registerAsync({
+      global: true,
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         secret: config.getOrThrow<string>('JWT_SECRET'),
@@ -21,4 +22,4 @@ import { AuthService } from './auth.service.js';
   providers: [AuthService, AuthGuard],
   exports: [AuthGuard, JwtModule],
 })
-export class AuthModule {}
+export class AuthModule { }

@@ -1,100 +1,56 @@
-"use client"
-import { useState } from "react";
-import { Truck, ArrowRight } from "lucide-react";
+"use client";
 
-export default function OrderSummary({
-                                         subTotal = 20.0,
-                                         vatRate = 40,
-                                         freeShippingThreshold = 60.0,
-                                     }) {
-    const [coupon, setCoupon] = useState("");
-    const [agreed, setAgreed] = useState(false);
+import Link from "next/link";
+import { ArrowRight, Banknote } from "lucide-react";
+import { useCart } from "./cart/CartProvider";
+import { formatBDT } from "@/lib/format";
+import { site } from "@/lib/site";
 
-    const vat = subTotal * (vatRate / 100);
-    const total = subTotal + vat;
-    const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subTotal);
+// Cart sidebar. The exact delivery charge is chosen at checkout from the address.
+export default function OrderSummary() {
+  const { subtotal, count } = useCart();
+  const { insideDhaka, outsideDhaka } = site.delivery;
 
-    return (
-        <div className="w-full max-w-sm flex flex-col gap-4">
-            <div className="flex items-center gap-3 rounded-full bg-teal-50 px-5 py-3">
-                <Truck size={20} className="text-teal-700 flex-shrink-0" />
-                <p className="text-sm text-gray-700">
-                    {remainingForFreeShipping > 0 ? (
-                        <>
-                            Spend ${remainingForFreeShipping.toFixed(2)} more for{" "}
-                            <span className="font-semibold text-teal-700">Free shipping</span>
-                        </>
-                    ) : (
-                        <span className="font-semibold text-teal-700">
-              You&#39;ve unlocked free shipping
-            </span>
-                    )}
-                </p>
-            </div>
-
-            <div className="rounded-xl border border-gray-200 bg-white p-5">
-                <h2 className="font-semibold text-gray-900 mb-4">Order summary</h2>
-
-                <div className="flex items-center rounded-full border border-gray-200 pl-5 pr-1.5 py-1.5 mb-5">
-                    <input
-                        type="text"
-                        value={coupon}
-                        onChange={(e) => setCoupon(e.target.value)}
-                        placeholder="Coupon code"
-                        className="flex-1 bg-transparent text-sm text-gray-700 outline-none"
-                    />
-                    <button className="rounded-full bg-teal-700 hover:bg-teal-800 transition-colors text-white text-sm font-medium px-6 py-2.5">
-                        Apply
-                    </button>
-                </div>
-
-                <dl className="flex flex-col gap-3 text-sm">
-                    <div className="flex items-center justify-between">
-                        <dt className="text-blue-700">Sub-total</dt>
-                        <dd className="font-medium text-amber-600">${subTotal.toFixed(2)}</dd>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <dt className="text-blue-700">VAT ({vatRate}%)</dt>
-                        <dd className="font-medium text-amber-600">${vat.toFixed(2)}</dd>
-                    </div>
-                </dl>
-
-                <div className="border-t border-gray-100 my-4" />
-
-                <div className="flex items-center justify-between">
-                    <span className="font-semibold text-gray-900">Total</span>
-                    <span className="font-semibold text-gray-900">${total.toFixed(2)}</span>
-                </div>
-            </div>
-
-            <label className="flex items-center gap-2 text-sm text-gray-700 select-none cursor-pointer">
-                <input
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300 text-teal-700 focus:ring-teal-600"
-                />
-                I agree with the{" "}
-                <a href="#" className="text-teal-700 underline hover:text-teal-800">
-                    Terms
-                </a>{" "}
-                and{" "}
-                <a href="#" className="text-teal-700 underline hover:text-teal-800">
-                    Conditions
-                </a>
-            </label>
-
-            <button
-                disabled={!agreed}
-                className="w-full rounded-full bg-teal-700 hover:bg-teal-800 disabled:cursor-not-allowed transition-colors text-white font-medium py-3.5"
-            >
-                Proceed to checkout
-            </button>
-
-            <button className="w-full flex items-center justify-center gap-2 rounded-full border border-gray-200 hover:bg-gray-50 transition-colors text-gray-900 font-medium py-3.5">
-                Continue shopping
-                <ArrowRight size={16} />
-            </button>
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <div className="rounded-2xl border border-line bg-white p-5">
+        <h2 className="mb-4 font-bold text-ink">Order Summary</h2>
+        <dl className="flex flex-col gap-3 text-sm">
+          <div className="flex items-center justify-between">
+            <dt className="text-muted">Subtotal ({count} items)</dt>
+            <dd className="font-semibold text-ink">{formatBDT(subtotal)}</dd>
+          </div>
+          <div className="flex items-start justify-between gap-4">
+            <dt className="text-muted">Delivery</dt>
+            <dd className="text-right text-xs text-muted">
+              {insideDhaka.label} {formatBDT(insideDhaka.charge)}
+              <br />
+              {outsideDhaka.label} {formatBDT(outsideDhaka.charge)}
+            </dd>
+          </div>
+        </dl>
+        <div className="my-4 border-t border-line" />
+        <div className="flex items-center justify-between">
+          <span className="font-semibold text-ink">Total</span>
+          <span className="text-lg font-bold text-ink">{formatBDT(subtotal)} + delivery</span>
         </div>
-    );
+        <p className="mt-3 flex items-center gap-2 rounded-xl bg-brand-light px-3 py-2 text-xs text-brand-dark">
+          <Banknote size={15} className="shrink-0" /> Cash on Delivery available
+        </p>
+      </div>
+
+      <Link
+        href="/checkout"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-brand py-3.5 font-semibold text-white transition-colors hover:bg-brand-dark"
+      >
+        Proceed to Checkout <ArrowRight size={16} />
+      </Link>
+      <Link
+        href="/shop"
+        className="w-full rounded-full border border-line bg-white py-3.5 text-center font-medium text-ink transition-colors hover:bg-gray-50"
+      >
+        Continue Shopping
+      </Link>
+    </div>
+  );
 }

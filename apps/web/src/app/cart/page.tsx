@@ -1,41 +1,27 @@
+import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumb from "@/components/product/Breadcrumb";
-import CartTable from "@/components/Table";
-import OrderSummary from "@/components/OrderSummary";
-import Reveal from "@/components/Reveal";
+import CartView from "@/components/cart/CartView";
 import MobileBottomNav from "@/components/MobileBottomNav";
-import Newsletter from "@/components/Newsletter";
 
-const Cart = ()=>{
-    return (
-        <>
-            <Header />
-            <main className="flex-1 pb-4">
-                <div className="container-x pt-5">
-                    <Breadcrumb current="Product Details" />
-                </div>
-                <section className="container-x py-6">
+export const metadata: Metadata = { title: "Cart" };
 
-                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-start">
-
-                        <CartTable />
-                        <div className="lg:sticky lg:top-6">
-                            <OrderSummary />
-                        </div>
-                    </div>
-                </section>
-            </main>
-            <Reveal>
-                <Newsletter />
-                <Footer />
-            </Reveal>
-
-            <MobileBottomNav />
+export default function CartPage() {
+  return (
+    <>
+      <Header />
+      <main className="flex-1 bg-gray-50 pb-10">
+        <div className="container-x pt-5">
+          <Breadcrumb current="Cart" />
+          <h1 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">Shopping Cart</h1>
+        </div>
+        <section className="container-x py-6">
+          <CartView />
+        </section>
+      </main>
+      <Footer />
+      <MobileBottomNav />
     </>
-    );
+  );
 }
-
-export default Cart;
-
-

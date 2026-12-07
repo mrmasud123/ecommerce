@@ -1,11 +1,12 @@
-import { HeartPulse, Shirt, Leaf, Sparkles, ShoppingBasket } from "lucide-react";
+import { CookingPot, Smartphone, Sofa, Shirt, Gift } from "lucide-react";
+import Logo from "../Logo";
 
 const chips = [
-  { icon: HeartPulse, label: "Healthcare", className: "top-[14%] left-[18%] animate-float-a" },
-  { icon: Shirt, label: "Fashion", className: "top-[8%] right-[16%] animate-float-b", delay: "1.2s" },
-  { icon: Leaf, label: "Organic", className: "top-[46%] left-[8%] animate-float-c", delay: "0.6s" },
-  { icon: Sparkles, label: "Beauty", className: "bottom-[18%] right-[12%] animate-float-a", delay: "2s" },
-  { icon: ShoppingBasket, label: "Groceries", className: "bottom-[10%] left-[24%] animate-float-b", delay: "0.3s" },
+  { icon: CookingPot, label: "Home & Kitchen", className: "top-[14%] left-[18%] animate-float-a" },
+  { icon: Smartphone, label: "Smart Gadgets", className: "top-[8%] right-[16%] animate-float-b", delay: "1.2s" },
+  { icon: Sofa, label: "Lifestyle", className: "top-[46%] left-[8%] animate-float-c", delay: "0.6s" },
+  { icon: Shirt, label: "Fashion", className: "bottom-[18%] right-[12%] animate-float-a", delay: "2s" },
+  { icon: Gift, label: "Gifts", className: "bottom-[10%] left-[24%] animate-float-b", delay: "0.3s" },
 ];
 
 export default function AuthVisual() {
@@ -31,21 +32,17 @@ export default function AuthVisual() {
       ))}
 
       {/* Brand */}
-      <a href="/" className="relative z-10 flex items-center gap-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-lg font-black text-white">
-          M
-        </span>
-        <span className="text-xl font-extrabold text-white">MCommerce</span>
-      </a>
+      <div className="relative z-10">
+        <Logo variant="light" />
+      </div>
 
       {/* Headline */}
       <div className="relative z-10 max-w-sm">
         <h1 className="text-3xl font-extrabold leading-tight text-white">
-          Everything for everyday life, in one basket.
+          Smart products for everyday life.
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-white/60">
-          Health, beauty, groceries and more — curated brands, fair prices,
-          delivered fast.
+          Home, kitchen, gadgets and more — Cash on Delivery all over Bangladesh.
         </p>
       </div>
     </div>

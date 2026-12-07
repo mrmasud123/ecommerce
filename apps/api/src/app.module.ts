@@ -6,6 +6,10 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { ProductsModule } from './products/products.module.js';
+import { TestController } from './test/test.controller.js';
+import { UsersController } from './users/nest.controller.js';
+import { UsersModule } from './users/users.module.js';
+import { VendorsModule } from './vendors/vendors.module.js';
 
 @Module({
   imports: [
@@ -14,8 +18,10 @@ import { ProductsModule } from './products/products.module.js';
     DatabaseModule,
     AuthModule,
     ProductsModule,
+    UsersModule,
+    VendorsModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, TestController, UsersController],
   providers: [
     AppService,
     // Validate every request body against its DTO class; drop unknown fields.
@@ -25,4 +31,4 @@ import { ProductsModule } from './products/products.module.js';
     },
   ],
 })
-export class AppModule {}
+export class AppModule { }
