@@ -4,52 +4,6 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CreateProductDto } from './dto/create-product.dto.js';
 
-<<<<<<< HEAD
-// Temporary in-memory data. Replace with a products table in PostgreSQL later.
-const products: Product[] = [
-  {
-    id: 'p-1',
-    name: 'VitaLife Omega-3 Softgels Heart Support',
-    slug: 'vitalife-omega-3-softgels',
-    vendorId: 'v-1',
-    vendorName: 'GreenLeaf Pharmacy',
-    price: 27.49,
-    oldPrice: 39.99,
-    stock: 120,
-    status: 'ACTIVE',
-    rating: 4.6,
-    reviewCount: 312,
-    createdAt: '2026-11-20T10:00:00.000Z',
-  },
-  {
-    id: 'p-2',
-    name: 'Digital BP Monitor Machine',
-    slug: 'digital-bp-monitor-machine',
-    vendorId: 'v-2',
-    vendorName: 'CareFirst Store',
-    price: 45.99,
-    oldPrice: 59.99,
-    stock: 0,
-    status: 'ACTIVE',
-    rating: 4.3,
-    reviewCount: 88,
-    createdAt: '2026-11-22T10:00:00.000Z',
-  },
-  {
-    id: 'p-3',
-    name: 'Probiotic Digestive Gummies',
-    slug: 'probiotic-digestive-gummies',
-    vendorId: 'v-1',
-    vendorName: 'GreenLeaf Pharmacy',
-    price: 18.5,
-    stock: 40,
-    status: 'PENDING',
-    rating: 0,
-    reviewCount: 0,
-    createdAt: '2026-11-28T10:00:00.000Z',
-  },
-];
-=======
 const withVendor = { vendor: { select: { shopName: true } } } satisfies Prisma.ProductInclude;
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof withVendor }>;
 
@@ -65,7 +19,6 @@ function slugify(text: string) {
       .slice(0, 80) || 'product'
   );
 }
->>>>>>> main
 
 @Injectable()
 export class ProductsService {

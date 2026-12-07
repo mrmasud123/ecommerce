@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { AuthResponse } from '@ecommerce/types';
-import type { User } from '../users/user.types.js';
+import type { User } from '../generated/prisma/client.js';
 import { UsersService } from '../users/users.service.js';
 import { hashPassword, verifyPassword } from './password.js';
 import type { LoginDto } from './dto/login.dto.js';
