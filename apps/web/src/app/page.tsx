@@ -3,14 +3,18 @@ import HeroSlider from "@/components/HeroSlider";
 import FeatureStrip from "@/components/FeatureStrip";
 import CategoryRail from "@/components/CategoryRail";
 import ProductRail from "@/components/ProductRail";
-import PromoBanners from "@/components/PromoBanners";
-import HotDeals from "@/components/HotDeals";
-import BlogSection from "@/components/BlogSection";
+import SpecialOffers from "@/components/SpecialOffers";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import Reveal from "@/components/Reveal";
-import { products } from "@/lib/data";
+import { homeSections, productsInSection, type HomeSection } from "@/lib/data";
+
+// Each product belongs to exactly one homepage section, so nothing is shown twice.
+function section(id: HomeSection) {
+  const meta = homeSections.find((s) => s.id === id)!;
+  return { title: meta.title, subtitle: meta.subtitle, products: productsInSection(id) };
+}
 
 export default function Home() {
   return (
@@ -28,21 +32,11 @@ export default function Home() {
         </Reveal>
 
         <Reveal>
-          <ProductRail
-            title="Daily Discount You'll Love"
-            subtitle="Fresh picks, refreshed every day"
-            products={products.slice(0, 8)}
-            draggable
-          />
+          <ProductRail {...section("featured")} draggable />
         </Reveal>
 
         <Reveal>
-          <ProductRail
-            title="Best Selling Products"
-            subtitle="Up to 69% discount for limited time 🔥"
-            products={products.slice(6, 14)}
-            draggable
-          />
+          <ProductRail {...section("best-sellers")} draggable />
         </Reveal>
 
         <Reveal>
@@ -50,43 +44,20 @@ export default function Home() {
         </Reveal>
 
         <Reveal>
-          <PromoBanners />
+          <ProductRail {...section("trending")} draggable />
         </Reveal>
 
         <Reveal>
-          <ProductRail
-            title="Top Rated"
-            subtitle="Loved by our customers"
-            products={products.slice(2, 8)}
-            draggable
-          />
+          <ProductRail {...section("new-arrivals")} viewAllHref="/shop?sort=newest" draggable />
         </Reveal>
 
         <Reveal>
-          <HotDeals />
+          <SpecialOffers {...section("special-offers")} />
         </Reveal>
-
-        <Reveal>
-          <ProductRail
-            title="Newly Launched Products"
-            subtitle="Fresh arrivals, straight to your cart"
-            products={products.slice(10, 18)}
-            draggable
-          />
-        </Reveal>
-
-        <Reveal>
-          <PromoBanners />
-        </Reveal>
-
-        <Reveal>
-          <BlogSection />
-        </Reveal>
-
       </main>
 
       <Reveal>
-          <Newsletter />
+        <Newsletter />
         <Footer />
       </Reveal>
 

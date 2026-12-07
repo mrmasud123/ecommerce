@@ -19,6 +19,13 @@ export class UsersService {
     return this.prisma.user.create({ data });
   }
 
+  // Change a user's role (e.g. make someone an ADMIN). Returns null if no user has that email.
+  async setRole(email: string, role: User['role']) {
+    const user = await this.findByEmail(email);
+    if (!user) return null;
+    return this.prisma.user.update({ where: { id: user.id }, data: { role } });
+  }
+
   // Strip private fields (password hash) before sending a user to a client.
   toPublic(user: User): PublicUser {
     return {

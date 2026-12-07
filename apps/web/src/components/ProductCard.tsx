@@ -1,95 +1,48 @@
-import { Heart, GitCompareArrows, Eye, Star } from "lucide-react";
-import ProductThumb from "./ProductThumb";
-import type { Product } from "@/lib/data";
 import Link from "next/link";
+import ProductImage from "./ProductImage";
+import AddToCartButton from "./cart/AddToCartButton";
+import type { Product } from "@/lib/data";
+import { discountPercent, formatBDT } from "@/lib/format";
 
 export default function ProductCard({ product }: { product: Product }) {
-  const outOfStock = product.badge === "Out of Stock";
+  const href = `/shop/${product.slug}`;
+  const discount = discountPercent(product.price, product.regularPrice);
+  const outOfStock = product.stock <= 0;
 
   return (
-    <div className="group relative flex w-50 shrink-0 flex-col rounded-2xl border border-line bg-surface p-2.5 transition hover:shadow-lg hover:shadow-brand/5 sm:w-70 sm:p-3">
-      <div className="relative">
-        <Link href={`/shop/product-details`} aria-label={product.name} draggable={false}>
-          <ProductThumb
-            hue={product.hue}
-            icon={product.icon}
-            className="aspect-square w-full"
-          />
-        </Link>
-
-        {product.badge && (
-          <span
-            className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white ${
-              outOfStock
-                ? "bg-ink/60"
-                : product.badge === "New"
-                ? "bg-brand"
-                : "bg-sale"
-            }`}
-          >
-            {product.badge}
-          </span>
-        )}
-
-        <div className="absolute right-2 top-2 flex flex-col gap-1.5 opacity-0 transition group-hover:opacity-100">
-          <button
-            aria-label="Add to wishlist"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-ink shadow hover:bg-brand hover:text-white"
-          >
-            <Heart size={13} />
-          </button>
-          <button
-            aria-label="Compare"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-ink shadow hover:bg-brand hover:text-white"
-          >
-            <GitCompareArrows size={13} />
-          </button>
-          <Link
-            href={`/shop/product-details`}
-            aria-label="Quick view"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-ink shadow hover:bg-brand hover:text-white"
-          >
-            <Eye size={13} />
-          </Link>
+    <div className="group relative flex w-44 shrink-0 flex-col rounded-2xl border border-line bg-surface p-2.5 transition hover:shadow-lg hover:shadow-brand/5 sm:w-60 sm:p-3">
+      <Link href={href} draggable={false} className="relative block overflow-hidden rounded-xl">
+        <ProductImage
+          src={product.image}
+          alt={product.name}
+          category={product.category}
+          className={`aspect-square w-full transition duration-500 group-hover:scale-105 ${outOfStock ? "opacity-60" : ""}`}
+        />
+        <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
+          {discount && (
+            <span className="rounded-full bg-sale px-2 py-0.5 text-[10px] font-bold text-white">-{discount}%</span>
+          )}
+          {product.isNew && (
+            <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-white">New</span>
+          )}
+          {outOfStock && (
+            <span className="rounded-full bg-ink/70 px-2 py-0.5 text-[10px] font-bold text-white">Out of Stock</span>
+          )}
         </div>
-      </div>
+      </Link>
 
-      {product.delivery && (
-        <p className="mt-2 text-[11px] font-medium text-brand">
-          {product.delivery}
-        </p>
-      )}
-      <p className="mt-1 truncate text-[11px] text-muted">{product.shop}</p>
-
-      <h3 className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-[13px] font-medium leading-tight text-ink">
-        <Link href={`/shop/product-details`}>{product.name}</Link>
+      <h3 className="mt-2.5 line-clamp-2 min-h-[2.5rem] text-[13px] font-medium leading-tight text-ink">
+        <Link href={href} draggable={false} className="hover:text-brand">
+          {product.name}
+        </Link>
       </h3>
 
-      <div className="mt-1 flex items-center gap-1 text-[11px] text-muted">
-        <Star size={12} className="fill-accent text-accent" />
-        <span>{product.rating.toFixed(1)}</span>
-        <span>({product.reviews})</span>
+      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+        <span className="text-[15px] font-bold text-ink">{formatBDT(product.price)}</span>
+        {discount && <span className="text-[12px] text-muted line-through">{formatBDT(product.regularPrice!)}</span>}
       </div>
 
-      <div className="mt-1.5 flex items-baseline gap-1.5">
-        <span className="text-[15px] font-bold text-ink">
-          ${product.price.toFixed(2)}
-        </span>
-        <span className="text-[12px] text-muted line-through">
-          ${product.oldPrice.toFixed(2)}
-        </span>
-      </div>
-
-      <button
-        disabled={outOfStock}
-        className={`mt-2.5 w-full rounded-full py-1.5 text-[12px] font-semibold transition ${
-          outOfStock
-            ? "cursor-not-allowed bg-line text-muted"
-            : "bg-brand-light text-brand-dark hover:bg-brand hover:text-white"
-        }`}
-      >
-        {outOfStock ? "Notify Me" : "Add to Cart"}
-      </button>
+      <AddToCartButton product={product} className="mt-2.5" />
     </div>
   );
 }

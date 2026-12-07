@@ -1,93 +1,59 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Reveal from "@/components/Reveal";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import MobileBottomNav from "@/components/MobileBottomNav";
-import Newsletter from "@/components/Newsletter";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
+import PageShell from "@/components/content/PageShell";
+import { site } from "@/lib/site";
 
-const info = [
-  { icon: MapPin, label: "Address", value: "2715 Ash Dr. San Jose, South Dakota 83475" },
-  { icon: Phone, label: "Phone", value: "(239) 555-0108" },
-  { icon: Mail, label: "Email", value: "hello@sellzy.example" },
-  { icon: Clock, label: "Hours", value: "Mon–Sat, 9am–7pm" },
-];
+export const metadata: Metadata = { title: "Contact Us" };
 
 export default function ContactPage() {
+  const { contact } = site;
+  const whatsappDigits = contact.whatsapp.replace(/\D/g, "");
+
+  const cards = [
+    { icon: Phone, title: "Call us", value: contact.phone, href: contact.phoneHref },
+    { icon: MessageCircle, title: "WhatsApp", value: contact.whatsapp, href: `https://wa.me/${whatsappDigits}` },
+    { icon: Mail, title: "Email", value: contact.email, href: `mailto:${contact.email}` },
+    { icon: MapPin, title: "Address", value: contact.address },
+    { icon: Clock, title: "Support hours", value: contact.hours },
+  ];
+
   return (
-    <>
-      <Header />
-      <main>
-        <section className="bg-ink text-white">
-          <div className="container-x py-16 text-center">
-            <Reveal>
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand">Get in touch</p>
-              <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">We&apos;d love to hear from you</h1>
-              <p className="mx-auto mt-3 max-w-lg text-sm text-white/60">
-                Questions about an order, a vendor partnership, or just feedback — send it over.
-              </p>
-            </Reveal>
-          </div>
-        </section>
+    <PageShell title="Contact Us" intro="Questions about a product or your order? Call, message or email us — we are happy to help.">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((c) => {
+          const body = (
+            <>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand">
+                <c.icon size={20} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-ink">{c.title}</span>
+                <span className="mt-0.5 block break-words text-sm text-muted">{c.value}</span>
+              </span>
+            </>
+          );
+          return c.href ? (
+            <a key={c.title} href={c.href} className="flex gap-4 rounded-2xl border border-line p-5 transition hover:border-brand">
+              {body}
+            </a>
+          ) : (
+            <div key={c.title} className="flex gap-4 rounded-2xl border border-line p-5">
+              {body}
+            </div>
+          );
+        })}
+      </div>
 
-        <section className="container-x py-16">
-          <div className="grid gap-10 lg:grid-cols-5">
-            {/* Info column */}
-            <Reveal direction="right" className="lg:col-span-2">
-              <div className="space-y-4">
-                {info.map((item) => (
-                  <div key={item.label} className="flex items-start gap-3 rounded-2xl border border-gray-100 p-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink/5">
-                      <item.icon size={16} className="text-ink" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{item.label}</p>
-                      <p className="mt-0.5 text-sm text-ink">{item.value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-
-            {/* Form */}
-            <Reveal direction="left" className="lg:col-span-3">
-              <form className="space-y-4 rounded-2xl border border-gray-100 p-6 shadow-sm">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    placeholder="Your name"
-                    className="rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-ink"
-                  />
-                  <input
-                    type="email"
-                    placeholder="Email address"
-                    className="rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-ink"
-                  />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Subject"
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-ink"
-                />
-                <textarea
-                  placeholder="Your message"
-                  rows={5}
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-ink"
-                />
-                <button
-                  type="submit"
-                  className="w-full rounded-full bg-ink py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:px-8"
-                >
-                  Send message
-                </button>
-              </form>
-            </Reveal>
-          </div>
-        </section>
-      </main>
-      
-      <Newsletter />
-      <Footer />
-      <MobileBottomNav />
-    </>
+      <div className="mt-10 max-w-3xl rounded-2xl bg-surface p-6 text-sm text-muted">
+        <h2 className="font-bold text-ink">About an order?</h2>
+        <p className="mt-2">
+          Please keep your order number and the mobile number you ordered with ready. You can also read our{" "}
+          <Link href="/faq" className="font-medium text-brand">FAQ</Link>,{" "}
+          <Link href="/delivery-policy" className="font-medium text-brand">Delivery Policy</Link> and{" "}
+          <Link href="/return-refund-policy" className="font-medium text-brand">Return &amp; Refund Policy</Link>.
+        </p>
+      </div>
+    </PageShell>
   );
 }

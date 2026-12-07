@@ -1,10 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Mail, Lock, User } from "lucide-react";
 import AuthVisual from "./AuthVisual";
+import Logo from "../Logo";
 import { loginAction, registerAction, type AuthFormState } from "@/app/actions/auth";
 
 type Mode = "login" | "signup";
@@ -33,12 +33,9 @@ export default function AuthCard({ initialMode = "login" }: { initialMode?: Mode
       <div className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           {/* Mobile brand */}
-          <Link href="/" className="mb-8 flex items-center gap-2 lg:hidden">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-black text-white">
-              M
-            </span>
-            <span className="text-lg font-extrabold text-ink">Mcommerce</span>
-          </Link>
+          <div className="mb-8 lg:hidden">
+            <Logo />
+          </div>
 
           {/* Sliding tab switcher */}
           <div className="relative mb-8 grid grid-cols-2 rounded-full bg-gray-100 p-1">
@@ -75,7 +72,7 @@ export default function AuthCard({ initialMode = "login" }: { initialMode?: Mode
             <p className="mt-1 text-sm text-gray-500">
               {mode === "login"
                 ? "Log in to pick up right where you left off."
-                : "Join Sellzy and start saving on everyday essentials."}
+                : "Join Alimon Express to track orders and check out faster."}
             </p>
 
             <form action={mode === "login" ? loginFormAction : registerFormAction} className="mt-6 space-y-4">
@@ -191,7 +188,7 @@ export default function AuthCard({ initialMode = "login" }: { initialMode?: Mode
             </div>
 
             <p className="mt-6 text-center text-sm text-gray-500">
-              {mode === "login" ? "New to MCommerce?" : "Already have an account?"}{" "}
+              {mode === "login" ? "New to Alimon Express?" : "Already have an account?"}{" "}
               <button
                 type="button"
                 onClick={() => switchTo(mode === "login" ? "signup" : "login")}

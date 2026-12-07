@@ -2,24 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  User,
-  Package,
-  Heart,
-  MapPin,
-  CreditCard,
-  LogOut,
-} from "lucide-react";
+import { LayoutDashboard, User, Package, LogOut } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 
 const links = [
   { href: "/my-account", label: "Dashboard", icon: LayoutDashboard },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/my-account/orders", label: "Orders", icon: Package },
-  { href: "/wishlist", label: "Wishlist", icon: Heart },
-  { href: "/my-account/addresses", label: "Addresses", icon: MapPin },
-  { href: "/my-account/payments", label: "Payment methods", icon: CreditCard },
 ];
 
 export default function AccountSidebar() {

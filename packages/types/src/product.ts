@@ -6,6 +6,9 @@ export type Product = {
   slug: string;
   vendorId: string;
   vendorName: string;
+  category: string; // category slug, e.g. "home-kitchen"
+  description: string;
+  highlights: string[];
   price: number;
   oldPrice?: number;
   stock: number;
@@ -14,6 +17,25 @@ export type Product = {
   reviewCount: number;
   imageUrl?: string;
   createdAt: string; // ISO date
+};
+
+// Body of POST /api/products (admin only). The API makes the slug from the name.
+export type CreateProductInput = {
+  vendorId: string;
+  name: string;
+  category: string;
+  description?: string;
+  highlights?: string[];
+  imageUrl?: string;
+  price: number;
+  oldPrice?: number;
+  stock: number;
+  status: ProductStatus;
+};
+
+export type Category = {
+  slug: string;
+  name: string;
 };
 
 export type Paginated<T> = {

@@ -26,5 +26,72 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
+  vendor Vendor?
+
   @@map("users")
+}
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+// A shop owned by one user (role VENDOR). Admins approve it and set its commission.
+model Vendor {
+  id             String       @id @default(cuid())
+  userId         String       @unique @map("user_id")
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shopName       String       @map("shop_name")
+  slug           String       @unique
+  description    String?
+  logoUrl        String?      @map("logo_url")
+  phone          String?
+  address        String?
+  status         VendorStatus @default(PENDING)
+  // Percentage the platform keeps from each sale, e.g. 10.00 = 10%
+  commissionRate Decimal      @default(10.00) @map("commission_rate") @db.Decimal(5, 2)
+  approvedAt     DateTime?    @map("approved_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  products Product[]
+
+  @@index([status])
+  @@map("vendors")
+}
+
+enum ProductStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  ARCHIVED
+}
+
+// An item a vendor sells. Only ACTIVE products show on the storefront.
+model Product {
+  id          String        @id @default(cuid())
+  vendorId    String        @map("vendor_id")
+  vendor      Vendor        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String        @unique
+  description String        @default("")
+  highlights  String[]      @default([])
+  // Category slug, e.g. "home-kitchen" (a categories table can replace this later)
+  category    String
+  imageUrl    String?       @map("image_url")
+  price       Decimal       @db.Decimal(10, 2)
+  // Shown struck through when higher than price
+  oldPrice    Decimal?      @map("old_price") @db.Decimal(10, 2)
+  stock       Int           @default(0)
+  status      ProductStatus @default(PENDING)
+  rating      Decimal       @default(0) @db.Decimal(2, 1)
+  reviewCount Int           @default(0) @map("review_count")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([vendorId])
+  @@index([status, category])
+  @@map("products")
 }

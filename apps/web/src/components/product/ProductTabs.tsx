@@ -1,46 +1,34 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Star, ThumbsUp, ThumbsDown, BadgeCheck } from "lucide-react";
-import type { featuredProduct, reviews as reviewsType } from "@/lib/data";
+import type { Product } from "@/lib/data";
+import { formatBDT } from "@/lib/format";
+import { site } from "@/lib/site";
 
-const tabs = ["Description", "Additional Info", "Reviews"] as const;
+const tabs = ["Description", "Delivery & Returns"] as const;
 type Tab = (typeof tabs)[number];
 
-function RatingRow({ stars, pct }: { stars: number; pct: number }) {
-  return (
-    <div className="flex items-center gap-3 text-xs text-muted">
-      <span className="w-10 shrink-0">{stars} Star</span>
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-        <motion.div
-          initial={{ width: 0 }}
-          whileInView={{ width: `${pct}%` }}
-          viewport={{ once: true, amount: 0.6 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="h-full rounded-full bg-accent"
-        />
-      </div>
-      <span className="w-9 shrink-0 text-right">{pct}%</span>
-    </div>
-  );
-}
+const panel = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -10 },
+  transition: { duration: 0.3, ease: "easeOut" },
+} as const;
 
-export default function ProductTabs({
-  product,
-  reviews,
-}: {
-  product: typeof featuredProduct;
-  reviews: typeof reviewsType;
-}) {
+export default function ProductTabs({ product }: { product: Product }) {
   const [active, setActive] = useState<Tab>("Description");
+  const { insideDhaka, outsideDhaka } = site.delivery;
 
   return (
     <div>
-      <div className="relative flex gap-1 overflow-x-auto border-b border-line">
+      <div className="relative flex gap-1 overflow-x-auto border-b border-line" role="tablist">
         {tabs.map((t) => (
           <button
             key={t}
+            role="tab"
+            aria-selected={active === t}
             onClick={() => setActive(t)}
             className={`relative whitespace-nowrap px-4 py-3 text-sm font-semibold transition-colors sm:px-6 ${
               active === t ? "text-brand" : "text-muted hover:text-ink"
@@ -60,159 +48,58 @@ export default function ProductTabs({
 
       <div className="relative py-7">
         <AnimatePresence mode="wait">
-          {active === "Description" && (
-            <motion.div
-              key="description"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="space-y-4"
-            >
-              {product.description.map((p, i) => (
-                <p key={i} className="text-sm leading-relaxed text-muted">
-                  {p}
-                </p>
-              ))}
-              <ul className="space-y-2 pl-1">
-                {product.descriptionBullets.map((b) => (
-                  <li
-                    key={b}
-                    className="flex items-start gap-2 text-sm text-ink"
-                  >
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
-                    {b}
-                  </li>
-                ))}
-              </ul>
+          {active === "Description" ? (
+            <motion.div key="description" {...panel} className="max-w-3xl space-y-4">
+              <p className="text-sm leading-relaxed text-muted">{product.description}</p>
+              {product.highlights.length > 0 && (
+                <ul className="space-y-2 pl-1">
+                  {product.highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-2 text-sm text-ink">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </motion.div>
-          )}
-
-          {active === "Additional Info" && (
-            <motion.div
-              key="additional-info"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="overflow-hidden rounded-xl border border-line"
-            >
-              <table className="w-full text-sm">
-                <tbody>
-                  {product.additionalInfo.map(([label, value], i) => (
-                    <tr
-                      key={label}
-                      className={i % 2 === 0 ? "bg-surface" : "bg-background"}
-                    >
-                      <td className="w-40 px-4 py-3 font-medium text-ink sm:w-56">
-                        {label}
-                      </td>
-                      <td className="px-4 py-3 text-muted">{value}</td>
+          ) : (
+            <motion.div key="delivery" {...panel} className="max-w-3xl space-y-5 text-sm text-muted">
+              <div className="overflow-hidden rounded-xl border border-line">
+                <table className="w-full text-sm">
+                  <thead className="bg-surface text-left text-ink">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Area</th>
+                      <th className="px-4 py-3 font-semibold">Charge</th>
+                      <th className="px-4 py-3 font-semibold">Time</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </motion.div>
-          )}
-
-          {active === "Reviews" && (
-            <motion.div
-              key="reviews"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: "easeOut" }}
-              className="grid gap-8 lg:grid-cols-[280px_1fr]"
-            >
-              {/* Rating summary */}
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                  Average Rating
-                </p>
-                <p className="mt-1 text-4xl font-extrabold text-ink">
-                  {product.rating}
-                  <span className="text-lg font-medium text-muted">/5</span>
-                </p>
-                <div className="mt-1 flex gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      size={14}
-                      className={
-                        i < Math.round(product.rating)
-                          ? "fill-accent text-accent"
-                          : "text-line"
-                      }
-                    />
-                  ))}
-                </div>
-                <p className="mt-1 text-xs text-muted">
-                  ({product.reviews} reviews)
-                </p>
-
-                <div className="mt-5 space-y-2.5">
-                  {product.ratingBreakdown.map((r) => (
-                    <RatingRow key={r.stars} stars={r.stars} pct={r.pct} />
-                  ))}
-                </div>
-
-                <button className="mt-5 w-full rounded-full bg-brand-light py-2.5 text-sm font-semibold text-brand-dark transition hover:bg-brand hover:text-white">
-                  Write a Review
-                </button>
+                  </thead>
+                  <tbody>
+                    {[insideDhaka, outsideDhaka].map((z) => (
+                      <tr key={z.label} className="border-t border-line">
+                        <td className="px-4 py-3 text-ink">{z.label}</td>
+                        <td className="px-4 py-3">{formatBDT(z.charge)}</td>
+                        <td className="px-4 py-3">{z.time}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-
-              {/* Review list */}
-              <div className="space-y-5">
-                {reviews.map((r, i) => (
-                  <motion.div
-                    key={r.name}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{ duration: 0.35, delay: i * 0.06 }}
-                    className="rounded-2xl border border-line p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-light text-sm font-bold text-brand-dark">
-                          {r.name
-                            .split(" ")
-                            .map((w) => w[0])
-                            .join("")}
-                        </span>
-                        <div>
-                          <p className="text-sm font-semibold text-ink">
-                            {r.name}
-                          </p>
-                          {r.verified && (
-                            <p className="flex items-center gap-1 text-[11px] text-brand">
-                              <BadgeCheck size={12} /> Verified purchase
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1 text-xs font-semibold text-ink">
-                        <Star size={13} className="fill-accent text-accent" />
-                        {r.rating}
-                      </div>
-                    </div>
-
-                    <p className="mt-3 text-sm leading-relaxed text-muted">
-                      {r.text}
-                    </p>
-
-                    <div className="mt-3 flex items-center gap-4 text-xs text-muted">
-                      <span>Was this review helpful?</span>
-                      <button className="flex items-center gap-1 hover:text-brand">
-                        <ThumbsUp size={13} /> Thank ({r.thanks})
-                      </button>
-                      <button className="flex items-center gap-1 hover:text-sale">
-                        <ThumbsDown size={13} /> ({r.dislikes})
-                      </button>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+              <p>
+                Pay with Cash on Delivery when the product reaches you. Please check the product in front of the
+                delivery person.
+              </p>
+              <p>
+                If the product is damaged, faulty or not what you ordered, tell us within {site.returns.days} days of
+                delivery and we will replace it or refund you. Read the full{" "}
+                <Link href="/return-refund-policy" className="font-medium text-brand hover:underline">
+                  Return &amp; Refund Policy
+                </Link>{" "}
+                and{" "}
+                <Link href="/delivery-policy" className="font-medium text-brand hover:underline">
+                  Delivery Policy
+                </Link>
+                .
+              </p>
             </motion.div>
           )}
         </AnimatePresence>

@@ -1,40 +1,40 @@
-import { categories } from "@/lib/data";
+import Link from "next/link";
+import { categories, products } from "@/lib/data";
+import { categoryStyle } from "@/lib/category-style";
 
 export default function CategoryRail() {
   return (
     <section className="container-x py-8">
       <div className="mb-4 flex items-end justify-between">
         <div>
-          <h2 className="text-lg font-bold text-ink sm:text-2xl">
-            Shop by Category
-          </h2>
-          <p className="mt-1 text-xs text-muted sm:text-sm">
-            Up to 69% discount for limited time 🔥
-          </p>
+          <h2 className="text-lg font-bold text-ink sm:text-2xl">Shop by Category</h2>
+          <p className="mt-1 text-xs text-muted sm:text-sm">Find what you need, faster</p>
         </div>
-        <a
-          href="#"
-          className="hidden text-xs font-semibold text-brand hover:underline sm:block sm:text-sm"
-        >
+        <Link href="/shop" className="text-xs font-semibold text-brand hover:underline sm:text-sm">
           View All
-        </a>
+        </Link>
       </div>
 
-      <div className="no-scrollbar flex gap-4 overflow-x-auto pb-1 sm:grid sm:grid-cols-7 sm:gap-4 sm:overflow-visible lg:grid-cols-9">
-        {categories.map((c) => (
-          <a
-            key={c.name}
-            href="#"
-            className="flex w-20 shrink-0 flex-col items-center gap-2 text-center sm:w-auto"
-          >
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-light text-2xl transition group-hover:bg-brand sm:h-20 sm:w-20 sm:text-3xl">
-              {c.icon}
-            </span>
-            <span className="text-[11px] font-medium leading-tight text-ink sm:text-xs">
-              {c.name}
-            </span>
-          </a>
-        ))}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+        {categories.map((c) => {
+          const { icon: Icon, tile, iconColor } = categoryStyle[c.slug];
+          const count = products.filter((p) => p.category === c.slug).length;
+          return (
+            <Link
+              key={c.slug}
+              href={`/shop?category=${c.slug}`}
+              className="group flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              <span className={`flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${tile}`}>
+                <Icon size={28} strokeWidth={1.6} className={iconColor} />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold leading-tight text-ink group-hover:text-brand">{c.name}</span>
+                <span className="mt-0.5 block text-[11px] text-muted">{count} products</span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

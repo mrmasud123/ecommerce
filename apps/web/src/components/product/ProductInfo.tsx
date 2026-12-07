@@ -1,232 +1,157 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Heart,
-  Share2,
-  GitCompareArrows,
-  Minus,
-  Plus,
-  Star,
-  Truck,
-  Check,
-  ShoppingCart,
-} from "lucide-react";
-import type { featuredProduct } from "@/lib/data";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { Minus, Plus, Truck, Check, ShoppingCart, Banknote, RotateCcw, Phone } from "lucide-react";
+import { useCart } from "../cart/CartProvider";
+import { getCategory, type Product } from "@/lib/data";
+import { discountPercent, formatBDT } from "@/lib/format";
+import { site } from "@/lib/site";
 
-export default function ProductInfo({
-  product,
-}: {
-  product: typeof featuredProduct;
-}) {
-  const [color, setColor] = useState(0);
-  const [size, setSize] = useState(1);
+export default function ProductInfo({ product }: { product: Product }) {
+  const router = useRouter();
+  const { add } = useCart();
   const [qty, setQty] = useState(1);
-  const [wishlisted, setWishlisted] = useState(false);
   const [added, setAdded] = useState(false);
 
-  const handleAddToCart = () => {
+  const inStock = product.stock > 0;
+  const discount = discountPercent(product.price, product.regularPrice);
+  const category = getCategory(product.category);
+
+  function addToCart() {
+    add(product.slug, qty);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
-  };
+  }
+
+  function buyNow() {
+    add(product.slug, qty);
+    router.push("/checkout");
+  }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
-    >
-      <div className="flex items-start justify-between gap-4">
-        <h1 className="text-xl font-bold leading-snug text-ink sm:text-2xl">
-          {product.name}
-        </h1>
-        <motion.button
-          whileTap={{ scale: 0.85 }}
-          onClick={() => setWishlisted((v) => !v)}
-          aria-label="Toggle wishlist"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink hover:border-brand hover:text-brand"
-        >
-          <motion.span
-            animate={wishlisted ? { scale: [1, 1.3, 1] } : { scale: 1 }}
-            transition={{ duration: 0.35 }}
-          >
-            <Heart
-              size={18}
-              className={wishlisted ? "fill-secondary text-secondary" : ""}
-            />
-          </motion.span>
-        </motion.button>
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }}>
+      {category && (
+        <Link href={`/shop?category=${category.slug}`} className="text-xs font-semibold uppercase tracking-wide text-brand hover:underline">
+          {category.name}
+        </Link>
+      )}
+      <h1 className="mt-1 text-xl font-bold leading-snug text-ink sm:text-2xl">{product.name}</h1>
+
+      <div className="mt-4 flex flex-wrap items-baseline gap-3">
+        <span className="text-2xl font-extrabold text-ink sm:text-3xl">{formatBDT(product.price)}</span>
+        {discount && (
+          <>
+            <span className="text-base text-muted line-through">{formatBDT(product.regularPrice!)}</span>
+            <span className="rounded-full bg-sale/10 px-2.5 py-1 text-xs font-semibold text-sale">
+              Save {formatBDT(product.regularPrice! - product.price)}
+            </span>
+          </>
+        )}
       </div>
 
-      <p className="mt-1 text-sm text-muted">{product.shop}</p>
+      <p className={`mt-3 text-sm font-medium ${inStock ? "text-brand" : "text-sale"}`}>
+        {inStock ? (product.stock <= 5 ? `Only ${product.stock} left in stock` : "In stock") : "Out of stock"}
+      </p>
 
-      <div className="mt-2 flex items-center gap-1.5 text-sm text-muted">
-        <Star size={15} className="fill-accent text-accent" />
-        <span className="font-medium text-ink">{product.rating}</span>
-        <span>({product.reviews} reviews)</span>
-      </div>
+      <p className="mt-4 text-sm leading-relaxed text-muted">{product.description}</p>
 
-      <div className="mt-4 flex items-baseline gap-3">
-        <span className="text-2xl font-extrabold text-ink sm:text-3xl">
-          ${product.price.toFixed(2)}
-        </span>
-        <span className="text-base text-muted line-through">
-          ${product.oldPrice.toFixed(2)}
-        </span>
-        <span className="rounded-full bg-sale/10 px-2.5 py-1 text-xs font-semibold text-sale">
-          {product.discount}
-        </span>
-      </div>
-
-      {/* Color */}
-      <div className="mt-6">
-        <p className="mb-2.5 text-sm font-medium text-ink">
-          Color: <span className="text-muted">{product.colors[color].name}</span>
-        </p>
-        <div className="flex gap-2.5">
-          {product.colors.map((c, i) => (
-            <button
-              key={c.name}
-              onClick={() => setColor(i)}
-              aria-label={c.name}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full"
-            >
-              <span
-                className="h-7 w-7 rounded-full border border-black/10"
-                style={{ backgroundColor: c.swatch }}
-              />
-              {color === i && (
-                <motion.span
-                  layoutId="color-ring"
-                  className="absolute inset-0 rounded-full ring-2 ring-offset-2 ring-brand"
-                  transition={{ type: "spring", stiffness: 450, damping: 30 }}
-                />
-              )}
-            </button>
+      {product.highlights.length > 0 && (
+        <ul className="mt-4 space-y-1.5">
+          {product.highlights.map((h) => (
+            <li key={h} className="flex items-start gap-2 text-sm text-ink">
+              <Check size={15} className="mt-0.5 shrink-0 text-brand" />
+              {h}
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      )}
 
-      {/* Size */}
-      <div className="mt-6">
-        <div className="mb-2.5 flex items-center justify-between">
-          <p className="text-sm font-medium text-ink">
-            Size: <span className="text-muted">{product.sizes[size]}</span>
-          </p>
-          <button className="text-xs font-semibold text-brand hover:underline">
-            Size Guide
-          </button>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {product.sizes.map((s, i) => (
+      {inStock ? (
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="flex items-center rounded-full border border-line">
             <button
-              key={s}
-              onClick={() => setSize(i)}
-              className="relative flex h-10 w-12 items-center justify-center rounded-lg border text-sm font-medium transition-colors"
-              style={{
-                borderColor: size === i ? "var(--color-primary)" : "var(--color-line)",
-                color: size === i ? "var(--color-primary)" : "var(--color-ink)",
-                zIndex: 0,
-              }}
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              aria-label="Decrease quantity"
+              className="flex h-11 w-11 items-center justify-center text-ink hover:text-brand"
             >
-              {size === i && (
-                <motion.span
-                  layoutId="size-bg"
-                  className="absolute inset-0 -z-10 rounded-lg bg-brand-light"
-                  transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                />
-              )}
-              {s}
+              <Minus size={15} />
             </button>
-          ))}
-        </div>
-      </div>
+            <span className="w-8 text-center text-sm font-semibold text-ink" aria-live="polite">
+              {qty}
+            </span>
+            <button
+              onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
+              aria-label="Increase quantity"
+              className="flex h-11 w-11 items-center justify-center text-ink hover:text-brand"
+            >
+              <Plus size={15} />
+            </button>
+          </div>
 
-      {/* Quantity + actions */}
-      <div className="mt-7 flex flex-wrap items-center gap-3">
-        <div className="flex items-center rounded-full border border-line">
           <button
-            onClick={() => setQty((q) => Math.max(1, q - 1))}
-            aria-label="Decrease quantity"
-            className="flex h-11 w-11 items-center justify-center text-ink hover:text-brand"
+            onClick={addToCart}
+            className="flex h-11 min-w-[150px] flex-1 items-center justify-center gap-1.5 rounded-full bg-brand text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark"
           >
-            <Minus size={15} />
+            {added ? <Check size={16} /> : <ShoppingCart size={16} />}
+            {added ? "Added to Cart" : "Add to Cart"}
           </button>
-          <span className="w-8 text-center text-sm font-semibold text-ink">
-            {qty}
-          </span>
+
           <button
-            onClick={() => setQty((q) => q + 1)}
-            aria-label="Increase quantity"
-            className="flex h-11 w-11 items-center justify-center text-ink hover:text-brand"
+            onClick={buyNow}
+            className="h-11 w-full rounded-full bg-ink text-sm font-semibold text-white transition hover:bg-black sm:w-auto sm:min-w-[140px] sm:flex-1"
           >
-            <Plus size={15} />
+            Buy Now
           </button>
         </div>
+      ) : (
+        <div className="mt-7 rounded-2xl bg-surface p-4 text-sm text-muted">
+          This product is out of stock right now. Call{" "}
+          <a href={site.contact.phoneHref} className="font-semibold text-brand">
+            {site.contact.phone}
+          </a>{" "}
+          to ask when it will be back.
+        </div>
+      )}
 
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          className="h-11 flex-1 min-w-[140px] rounded-full bg-ink text-sm font-semibold text-white transition hover:bg-black"
-        >
-          Buy Now
-        </motion.button>
-
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={handleAddToCart}
-          className="relative h-11 flex-1 min-w-[160px] overflow-hidden rounded-full bg-brand text-sm font-semibold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-dark"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            {added ? (
-              <motion.span
-                key="added"
-                initial={{ y: 16, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -16, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="flex items-center justify-center gap-1.5"
-              >
-                <Check size={16} /> Added to Cart
-              </motion.span>
-            ) : (
-              <motion.span
-                key="add"
-                initial={{ y: 16, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: -16, opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="flex items-center justify-center gap-1.5"
-              >
-                <ShoppingCart size={16} /> Add to Cart
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </motion.button>
-      </div>
-
-      <div className="mt-4 flex items-center gap-5 text-xs font-medium text-muted">
-        <button className="flex items-center gap-1.5 hover:text-brand">
-          <Share2 size={14} /> Share
-        </button>
-        <button className="flex items-center gap-1.5 hover:text-brand">
-          <GitCompareArrows size={14} /> Compare
-        </button>
-      </div>
-
-      <div className="mt-6 space-y-2 rounded-2xl border border-line bg-surface p-4 text-sm">
-        <p className="flex items-center gap-2 font-medium text-ink">
-          <Truck size={16} className="text-brand" /> Free Shipping
-          <span className="font-normal text-muted">
-            · Estimated delivery {product.delivery}
+      <div className="mt-6 space-y-3 rounded-2xl border border-line bg-surface p-4 text-sm">
+        <p className="flex items-start gap-2 text-ink">
+          <Banknote size={16} className="mt-0.5 shrink-0 text-brand" />
+          <span>
+            <span className="font-medium">Cash on Delivery</span>
+            <span className="text-muted"> — pay when you receive the product</span>
           </span>
         </p>
-        <p className="text-muted">
-          SKU: <span className="text-ink">{product.sku}</span>
+        <p className="flex items-start gap-2 text-ink">
+          <Truck size={16} className="mt-0.5 shrink-0 text-brand" />
+          <span>
+            <span className="font-medium">Delivery</span>
+            <span className="text-muted">
+              {" "}— {site.delivery.insideDhaka.label}: {formatBDT(site.delivery.insideDhaka.charge)} ({site.delivery.insideDhaka.time}),{" "}
+              {site.delivery.outsideDhaka.label}: {formatBDT(site.delivery.outsideDhaka.charge)} ({site.delivery.outsideDhaka.time})
+            </span>
+          </span>
         </p>
-        <p className="text-muted">
-          Categories:{" "}
-          <span className="text-ink">{product.categories.join(", ")}</span>
+        <p className="flex items-start gap-2 text-ink">
+          <RotateCcw size={16} className="mt-0.5 shrink-0 text-brand" />
+          <span>
+            <span className="font-medium">{site.returns.days}-day easy return</span>
+            <span className="text-muted">
+              {" "}— see our{" "}
+              <Link href="/return-refund-policy" className="underline hover:text-brand">
+                return policy
+              </Link>
+            </span>
+          </span>
+        </p>
+        <p className="flex items-start gap-2 text-ink">
+          <Phone size={16} className="mt-0.5 shrink-0 text-brand" />
+          <span>
+            <span className="font-medium">Order by phone</span>
+            <span className="text-muted"> — {site.contact.phone}</span>
+          </span>
         </p>
       </div>
     </motion.div>
