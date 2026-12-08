@@ -1,0 +1,8 @@
+import type { INestApplicationContext } from '@nestjs/common';
+
+// One unit of seed data, like a Laravel seeder class. `run` must be safe to repeat:
+// seeders run on every deploy, so they check what exists before inserting.
+export interface Seeder {
+  name: string;
+  run(app: INestApplicationContext): Promise<void>;
+}
