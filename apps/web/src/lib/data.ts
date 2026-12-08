@@ -291,7 +291,7 @@ export const heroSlides = [
     subtitle: "Home, kitchen, gadgets and lifestyle essentials — delivered all over Bangladesh with Cash on Delivery.",
     cta: { label: "Shop Now", href: "/shop" },
     category: "smart-gadgets" as CategorySlug,
-    image: undefined as string | undefined, // TODO: client — lifestyle / gadget banner photo
+    image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
   },
   {
     eyebrow: "Home & Kitchen",
@@ -299,7 +299,7 @@ export const heroSlides = [
     subtitle: "Cookware, storage and smart helpers for a tidier, faster kitchen.",
     cta: { label: "Shop Home & Kitchen", href: "/shop?category=home-kitchen" },
     category: "home-kitchen" as CategorySlug,
-    image: undefined as string | undefined, // TODO: client — kitchen banner photo
+    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
   },
   {
     eyebrow: "Home & Lifestyle",
@@ -307,7 +307,15 @@ export const heroSlides = [
     subtitle: "Lighting, decor and organisers that make your space feel new.",
     cta: { label: "Shop Home & Lifestyle", href: "/shop?category=home-lifestyle" },
     category: "home-lifestyle" as CategorySlug,
-    image: undefined as string | undefined, // TODO: client — home utility banner photo
+    image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
+  },
+  {
+    eyebrow: "Smart Gadgets",
+    title: "Sound, style and smart tech for less.",
+    subtitle: "Headphones, watches and everyday gadgets at prices you'll love.",
+    cta: { label: "Shop Gadgets", href: "/shop?category=smart-gadgets" },
+    category: "smart-gadgets" as CategorySlug,
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
   },
 ];
 
