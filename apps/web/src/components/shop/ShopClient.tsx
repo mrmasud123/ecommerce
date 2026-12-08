@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal, LayoutGrid, List, X, PackageSearch, ChevronLeft, ChevronRight } from "lucide-react";
 import FilterSidebar, { type Filters } from "./FilterSidebar";
 import ProductCard from "./ProductCard";
+import Select from "@/components/Select";
 import { categories, getCategory, type CategorySlug, type Product } from "@/lib/data";
 import { discountPercent, formatBDT } from "@/lib/format";
 
@@ -168,21 +169,18 @@ export default function ShopClient({
               Filters
             </button>
 
-            <select
+            <Select
               value={sort}
-              onChange={(e) => {
-                setSort(e.target.value as SortValue);
+              onChange={(v) => {
+                setSort(v as SortValue);
                 setPage(1);
               }}
               aria-label="Sort products"
-              className="min-w-0 flex-1 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-600 outline-none focus:border-ink sm:flex-none"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  Sort: {opt.label}
-                </option>
-              ))}
-            </select>
+              options={SORT_OPTIONS.map((opt) => ({ value: opt.value, label: `Sort: ${opt.label}` }))}
+              searchable={false}
+              pill
+              className="min-w-0 flex-1 sm:w-56 sm:flex-none"
+            />
 
             <div className="hidden shrink-0 rounded-full border border-gray-200 bg-white p-1 sm:flex">
               <button

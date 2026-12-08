@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { divisions, divisionNames } from "@/lib/bd-locations";
+import Select from "@/components/Select";
 
 const TABS = ["Personal Info", "Address"] as const;
 
@@ -16,6 +17,7 @@ function Label({ children }: { children: React.ReactNode }) {
 export default function ProfileForm({ user }: { user: { name: string; email: string } }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Personal Info");
   const [division, setDivision] = useState("");
+  const [district, setDistrict] = useState("");
 
   return (
     <div className="rounded-2xl border border-gray-100 bg-white p-5 sm:p-6">
@@ -62,21 +64,25 @@ export default function ProfileForm({ user }: { user: { name: string; email: str
           <div className="grid gap-4 sm:grid-cols-2">
             <label>
               <Label>Division</Label>
-              <select value={division} onChange={(e) => setDivision(e.target.value)} className={inputClass}>
-                <option value="">Select division</option>
-                {divisionNames.map((d) => (
-                  <option key={d}>{d}</option>
-                ))}
-              </select>
+              <Select
+                value={division}
+                onChange={(v) => {
+                  setDivision(v);
+                  setDistrict("");
+                }}
+                placeholder="Select division"
+                options={divisionNames.map((d) => ({ value: d, label: d }))}
+              />
             </label>
             <label>
               <Label>District</Label>
-              <select className={inputClass} disabled={!division}>
-                <option value="">{division ? "Select district" : "Select division first"}</option>
-                {(divisions[division] ?? []).map((d) => (
-                  <option key={d}>{d}</option>
-                ))}
-              </select>
+              <Select
+                value={district}
+                onChange={setDistrict}
+                disabled={!division}
+                placeholder={division ? "Select district" : "Select division first"}
+                options={(divisions[division] ?? []).map((d) => ({ value: d, label: d }))}
+              />
             </label>
             <label>
               <Label>Area / Thana</Label>

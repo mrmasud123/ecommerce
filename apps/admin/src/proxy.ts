@@ -1,19 +1,22 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import createMiddleware from "next-intl/middleware";
+import { NextResponse, type NextRequest } from "next/server";
+import { routing } from "./i18n/routing";
+import { ADMIN_COOKIE } from "./lib/auth-config";
 
-// Quick check before any admin page loads: no admin cookie → go to /login.
-// This only checks that the cookie exists. Every page also calls requireAdmin(),
-// which asks the API whether the token is valid and the account is an ADMIN.
-const ADMIN_COOKIE = "admin_token";
+const intl = createMiddleware(routing);
+const PUBLIC_PATHS = ["/signin"];
 
 export function proxy(request: NextRequest) {
-  if (!request.cookies.has(ADMIN_COOKIE)) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  const { pathname } = request.nextUrl;
+  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+
+  if (!isPublic && !request.cookies.has(ADMIN_COOKIE)) {
+    return NextResponse.redirect(new URL("/signin", request.url));
   }
-  return NextResponse.next();
+
+  return intl(request);
 }
 
 export const config = {
-  // Everything except the login page and Next.js's own files.
-  matcher: ["/((?!login|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api/|_next|_vercel|.*\\..*).*)"],
 };

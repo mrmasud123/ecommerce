@@ -7,6 +7,7 @@ import { Banknote, ShoppingBag, Lock } from "lucide-react";
 import ProductImage from "../ProductImage";
 import { useCart } from "./CartProvider";
 import { divisions, divisionNames } from "@/lib/bd-locations";
+import Select from "@/components/Select";
 import { formatBDT, isValidBdPhone } from "@/lib/format";
 import { site, type DeliveryZone } from "@/lib/site";
 
@@ -104,40 +105,28 @@ export default function CheckoutForm() {
               />
             </Field>
             <Field label="Division *" error={errors.division}>
-              <select
+              <Select
                 name="division"
                 value={division}
-                onChange={(e) => {
-                  setDivision(e.target.value);
+                onChange={(v) => {
+                  setDivision(v);
                   setDistrict("");
                 }}
-                className={inputClass}
-                aria-invalid={!!errors.division}
-              >
-                <option value="">Select division</option>
-                {divisionNames.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+                placeholder="Select division"
+                invalid={!!errors.division}
+                options={divisionNames.map((d) => ({ value: d, label: d }))}
+              />
             </Field>
             <Field label="District *" error={errors.district}>
-              <select
+              <Select
                 name="district"
                 value={district}
-                onChange={(e) => setDistrict(e.target.value)}
+                onChange={setDistrict}
                 disabled={!division}
-                className={`${inputClass} disabled:bg-surface disabled:text-muted`}
-                aria-invalid={!!errors.district}
-              >
-                <option value="">{division ? "Select district" : "Select division first"}</option>
-                {(divisions[division] ?? []).map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+                placeholder={division ? "Select district" : "Select division first"}
+                invalid={!!errors.district}
+                options={(divisions[division] ?? []).map((d) => ({ value: d, label: d }))}
+              />
             </Field>
             <Field label="Area / Thana">
               <input name="area" className={inputClass} placeholder="e.g. Mirpur" />

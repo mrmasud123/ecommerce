@@ -46,3 +46,6 @@ yarn-error.log*
 # deploy artifacts
 next-build.zip
 *.zip
+
+# uploaded files (served by the API at /uploads)
+apps/api/uploads/
