@@ -15,4 +15,5 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 4000);
 }
-await bootstrap();
+// No top-level await here: Vercel's NestJS runtime loads this file and does not support it.
+void bootstrap();

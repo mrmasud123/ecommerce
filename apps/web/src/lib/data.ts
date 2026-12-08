@@ -286,34 +286,30 @@ export const products: Product[] = [
 
 export const heroSlides = [
   {
-    eyebrow: "Welcome to Alimon Express",
-    title: "Discover Smart Products for Everyday Life.",
-    subtitle: "Home, kitchen, gadgets and lifestyle essentials — delivered all over Bangladesh with Cash on Delivery.",
-    cta: { label: "Shop Now", href: "/shop" },
+    eyebrow: "Alimon Express",
+    title: "Everyday, elevated.",
+    cta: { label: "Shop now", href: "/shop" },
     category: "smart-gadgets" as CategorySlug,
     image: "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
   },
   {
     eyebrow: "Home & Kitchen",
-    title: "Kitchen tools that make every day easier.",
-    subtitle: "Cookware, storage and smart helpers for a tidier, faster kitchen.",
-    cta: { label: "Shop Home & Kitchen", href: "/shop?category=home-kitchen" },
+    title: "Cook with ease.",
+    cta: { label: "Explore kitchen", href: "/shop?category=home-kitchen" },
     category: "home-kitchen" as CategorySlug,
     image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
   },
   {
     eyebrow: "Home & Lifestyle",
-    title: "Little upgrades for a better home.",
-    subtitle: "Lighting, decor and organisers that make your space feel new.",
-    cta: { label: "Shop Home & Lifestyle", href: "/shop?category=home-lifestyle" },
+    title: "Spaces that feel new.",
+    cta: { label: "Explore home", href: "/shop?category=home-lifestyle" },
     category: "home-lifestyle" as CategorySlug,
     image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
   },
   {
     eyebrow: "Smart Gadgets",
-    title: "Sound, style and smart tech for less.",
-    subtitle: "Headphones, watches and everyday gadgets at prices you'll love.",
-    cta: { label: "Shop Gadgets", href: "/shop?category=smart-gadgets" },
+    title: "Tech, made simple.",
+    cta: { label: "Explore gadgets", href: "/shop?category=smart-gadgets" },
     category: "smart-gadgets" as CategorySlug,
     image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1920&q=80", // demo photo — replace with client banner
   },

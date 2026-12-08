@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { heroSlides } from "@/lib/data";
 
 const AUTOPLAY_MS = 5000;
@@ -123,31 +123,36 @@ export default function HeroSlider() {
                     }`}
                   />
                 )}
-                {/* Darken the left side so the text stays readable on any photo */}
-                <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+                {/* Soft shade in the lower-left corner only, so the photo stays the focus */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-black/60 via-black/10 to-transparent" />
 
-                <div className="relative flex h-full items-center px-6 sm:px-14">
+                <div className="relative flex h-full items-end px-6 pb-12 sm:px-14 sm:pb-16">
                   <div
-                    className={`flex max-w-xl flex-col items-start gap-4 transition-all duration-700 sm:gap-5 ${
+                    className={`flex max-w-md flex-col items-start transition-all duration-700 ease-out ${
                       isActive ? "translate-y-0 opacity-100 delay-300" : "translate-y-4 opacity-0"
                     }`}
                   >
-                    <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand shadow-sm">
+                    <span className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em] text-white/80">
+                      <span className="h-px w-8 bg-white/60" />
                       {slide.eyebrow}
                     </span>
                     {i === 1 ? (
-                      <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-5xl">{slide.title}</h1>
+                      <h1 className="mt-4 text-3xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                        {slide.title}
+                      </h1>
                     ) : (
-                      <h2 className="text-2xl font-extrabold leading-tight text-white sm:text-5xl">{slide.title}</h2>
+                      <h2 className="mt-4 text-3xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                        {slide.title}
+                      </h2>
                     )}
-                    <p className="max-w-md text-sm text-white/85 sm:text-base">{slide.subtitle}</p>
                     <Link
                       href={slide.cta.href}
                       tabIndex={isActive && !isClone ? 0 : -1}
                       draggable={false}
-                      className="rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition hover:bg-brand-dark"
+                      className="group/cta mt-7 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-white/90"
                     >
                       {slide.cta.label}
+                      <ArrowRight size={16} className="transition-transform group-hover/cta:translate-x-0.5" />
                     </Link>
                   </div>
                 </div>
@@ -171,7 +176,7 @@ export default function HeroSlider() {
           <ChevronRight size={20} />
         </button>
 
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+        <div className="absolute bottom-6 right-6 flex gap-2 sm:bottom-8 sm:right-14">
           {heroSlides.map((_, i) => (
             <button
               key={i}
