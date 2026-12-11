@@ -1,8 +1,13 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
+import { UPLOAD_DIR } from './uploads/upload-dir.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Uploaded images, e.g. GET /uploads/categories/<id>.webp (outside the /api prefix)
+  app.useStaticAssets(UPLOAD_DIR, { prefix: '/uploads/', index: false, dotfiles: 'deny' });
 
   // Every route lives under /api, e.g. GET /api/products
   app.setGlobalPrefix('api');
@@ -15,4 +20,5 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 4000);
 }
-await bootstrap();
+// No top-level await here: Vercel's NestJS runtime loads this file and does not support it.
+void bootstrap();

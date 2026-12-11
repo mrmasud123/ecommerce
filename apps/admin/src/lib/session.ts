@@ -1,15 +1,12 @@
-import { cache } from "react";
+import type { PublicUser } from "@ecommerce/types";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import type { PublicUser } from "@ecommerce/types";
+import { cache } from "react";
+import { ADMIN_COOKIE, API_URL } from "./auth-config";
 
-// The admin panel has its own cookie. On localhost all ports share cookies,
-// so this must not be the storefront's "access_token".
-export const ADMIN_COOKIE = "admin_token";
-export const API_URL = process.env.API_URL ?? "http://localhost:4000/api";
-
-// The logged-in admin, or null if there's no session, it expired, or the account isn't an ADMIN.
-// cache() means several calls during one page render make only one API request.
+// The logged-in admin, or null: no cookie, an expired or forged token, an account that
+// isn't an ADMIN (any more), or the API is down. The API decides, using the database.
+// cache(): several calls while rendering one request make a single API call.
 export const getCurrentAdmin = cache(async (): Promise<PublicUser | null> => {
   const token = (await cookies()).get(ADMIN_COOKIE)?.value;
   if (!token) return null;
@@ -23,14 +20,20 @@ export const getCurrentAdmin = cache(async (): Promise<PublicUser | null> => {
     const user = (await res.json()) as PublicUser;
     return user.role === "ADMIN" ? user : null;
   } catch {
-    return null; // API not reachable
+    return null;
   }
 });
 
-// Call at the top of every admin page (and every admin server action).
-// Sends anyone who isn't a logged-in admin to /login.
+// Call at the top of every admin page, layout and server action that needs an admin.
+// Anyone else is sent to the sign-in page.
 export async function requireAdmin(): Promise<PublicUser> {
   const admin = await getCurrentAdmin();
-  if (!admin) redirect("/login");
+  if (!admin) redirect("/signin");
   return admin;
+}
+
+// The admin's token, for calling admin-only API routes: { Authorization: "Bearer …" }.
+export async function authHeader(): Promise<Record<string, string>> {
+  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }

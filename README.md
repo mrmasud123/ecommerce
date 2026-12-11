@@ -30,16 +30,47 @@ After changing `apps/api/prisma/schema.prisma`, run `npm run db:migrate --worksp
 ## Admin access
 
 The admin panel (http://localhost:3001) only lets in accounts with the `ADMIN` role.
-To make yourself an admin:
+No admin is hard-coded: the first one is created by the database seeder.
 
-1. Sign up on the website: http://localhost:3000/signup
-2. Promote that account (from the repo root):
+### First admin (fresh database)
 
-   ```bash
-   npm run make-admin --workspace=api -- you@example.com
-   ```
+Run the seeder from the repo root. It asks for a name, email and password:
 
-3. Log in at http://localhost:3001/login with the same email and password.
+```bash
+npm run db:seed --workspace=api
+```
+
+Then log in at http://localhost:3001/login with that email and password.
+
+On a server, put the details in `apps/api/.env` instead of typing them:
+
+```bash
+ADMIN_NAME="Store Owner"
+ADMIN_EMAIL=owner@example.com
+ADMIN_PASSWORD=a-long-password
+```
+
+and deploy with (after `npm run build --workspace=api`):
+
+```bash
+npm run db:deploy --workspace=api   # applies migrations, then runs the seeders
+```
+
+The seeders are safe to run on every deploy. Once an admin exists and `ADMIN_EMAIL` is
+not set, the admin seeder does nothing. If the email already has an account, the seeder
+makes that account an admin and leaves its password alone. Remove `ADMIN_PASSWORD` from
+the server once the admin exists.
+
+Seeders are listed in `apps/api/src/database/seeders/index.ts`. Run just one with
+`npm run db:seed --workspace=api -- admin`.
+
+### More admins
+
+Promote an account that already signed up on the website:
+
+```bash
+npm run make-admin --workspace=api -- someone@example.com
+```
 
 ## Getting started
 

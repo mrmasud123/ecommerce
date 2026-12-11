@@ -28,8 +28,10 @@ export default function Home() {
         </Reveal>
 
         <Reveal>
-          <FeatureStrip />
+          <CategoryRail />
         </Reveal>
+
+
 
         <Reveal>
           <ProductRail {...section("featured")} draggable />
@@ -40,15 +42,15 @@ export default function Home() {
         </Reveal>
 
         <Reveal>
-          <CategoryRail />
-        </Reveal>
-
-        <Reveal>
           <ProductRail {...section("trending")} draggable />
         </Reveal>
 
+
         <Reveal>
           <ProductRail {...section("new-arrivals")} viewAllHref="/shop?sort=newest" draggable />
+        </Reveal>
+        <Reveal>
+          <FeatureStrip />
         </Reveal>
 
         <Reveal>

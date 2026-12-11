@@ -25,6 +25,8 @@
     "prebuild": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "db:seed": "nest build && node dist/scripts/seed.js",
+    "db:deploy": "prisma migrate deploy && node dist/scripts/seed.js",
     "make-admin": "nest build && node dist/scripts/make-admin.js"
   },
   "dependencies": {

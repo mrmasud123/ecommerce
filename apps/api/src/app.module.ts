@@ -4,9 +4,11 @@ import { APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { CategoriesModule } from './categories/categories.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { TestController } from './test/test.controller.js';
+import { UploadsModule } from './uploads/uploads.module.js';
 import { UsersController } from './users/nest.controller.js';
 import { UsersModule } from './users/users.module.js';
 import { VendorsModule } from './vendors/vendors.module.js';
@@ -17,7 +19,9 @@ import { VendorsModule } from './vendors/vendors.module.js';
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     AuthModule,
+    CategoriesModule,
     ProductsModule,
+    UploadsModule,
     UsersModule,
     VendorsModule,
   ],

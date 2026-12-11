@@ -26,4 +26,6 @@ try {
   }
 } finally {
   await app.close();
+  // Exit even if a database connection is still holding the process open.
+  process.exit();
 }

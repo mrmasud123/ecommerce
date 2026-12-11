@@ -10,8 +10,10 @@ import type { RegisterDto } from './dto/register.dto.js';
 export type JwtPayload = { sub: string; role: User['role'] };
 
 // Used when the email is unknown, so a failed login takes the same time either way
-// and doesn't reveal which emails have accounts.
-const DUMMY_HASH = await hashPassword('dummy-password-for-timing');
+// and doesn't reveal which emails have accounts. Computed once, on first use
+// (not with top-level await, which Vercel's runtime does not support).
+let dummyHash: Promise<string> | undefined;
+const getDummyHash = () => (dummyHash ??= hashPassword('dummy-password-for-timing'));
 
 @Injectable()
 export class AuthService {
@@ -34,7 +36,7 @@ export class AuthService {
 
   async login(dto: LoginDto): Promise<AuthResponse> {
     const user = await this.users.findByEmail(dto.email);
-    const valid = await verifyPassword(dto.password, user?.passwordHash ?? DUMMY_HASH);
+    const valid = await verifyPassword(dto.password, user?.passwordHash ?? (await getDummyHash()));
     if (!user || !valid) {
       throw new UnauthorizedException('Invalid email or password');
     }

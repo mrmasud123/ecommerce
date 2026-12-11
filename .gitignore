@@ -34,8 +34,8 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (.env.example is committed)
-.env*
-!.env.example
+# .env*
+# !.env.example
 
 # vercel
 .vercel
@@ -46,3 +46,6 @@ yarn-error.log*
 # deploy artifacts
 next-build.zip
 *.zip
+
+# uploaded files (served by the API at /uploads)
+apps/api/uploads/

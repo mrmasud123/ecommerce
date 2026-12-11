@@ -1,71 +1,56 @@
 "use server";
 
+import type { ProductDetail, ProductInput, ProductStatus } from "@ecommerce/types";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import type { CreateProductInput, Product, ProductStatus } from "@ecommerce/types";
-import { adminApiPost } from "@/lib/api";
+import { adminApiSend } from "@/lib/api";
 import { requireAdmin } from "@/lib/session";
 
-// What the admin typed, sent back on an error so the form keeps it.
-export type ProductFormValues = {
-  vendorId: string;
-  name: string;
-  category: string;
-  description: string;
-  highlights: string;
-  imageUrl: string;
-  price: string;
-  oldPrice: string;
-  stock: string;
-  status: string;
-};
+export type ActionResult = { error?: string };
+export type SaveProductResult = { error: string } | { id: string };
 
-export type ProductFormState = {
-  error?: string;
-  values?: ProductFormValues;
-};
-
-export async function createProductAction(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
+// Create (id = null) or update a product. Returns the product's id, or the API's message.
+export async function saveProductAction(id: string | null, input: ProductInput): Promise<SaveProductResult> {
   await requireAdmin();
-
-  const field = (name: keyof ProductFormValues) => String(formData.get(name) ?? "").trim();
-  const values: ProductFormValues = {
-    vendorId: field("vendorId"),
-    name: field("name"),
-    category: field("category"),
-    description: field("description"),
-    highlights: field("highlights"),
-    imageUrl: field("imageUrl"),
-    price: field("price"),
-    oldPrice: field("oldPrice"),
-    stock: field("stock"),
-    status: field("status"),
-  };
-
-  // Empty number fields would become 0 with Number(""), so check them here.
-  if (values.price === "") return { error: "Enter a price", values };
-  if (values.stock === "") return { error: "Enter the stock quantity", values };
-
-  const body: CreateProductInput = {
-    vendorId: values.vendorId,
-    name: values.name,
-    category: values.category,
-    description: values.description || undefined,
-    // One highlight per line
-    highlights: values.highlights
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean),
-    imageUrl: values.imageUrl || undefined,
-    price: Number(values.price),
-    oldPrice: values.oldPrice ? Number(values.oldPrice) : undefined,
-    stock: Number(values.stock),
-    status: values.status as ProductStatus,
-  };
-
-  const result = await adminApiPost<Product>("/products", body);
-  if (!result.ok) return { error: result.error, values };
-
+  const result = id
+    ? await adminApiSend<ProductDetail>("PATCH", `/admin/products/${id}`, input)
+    : await adminApiSend<ProductDetail>("POST", "/admin/products", input);
+  if (!result.ok) return { error: result.error };
   revalidatePath("/products");
-  redirect("/products");
+  return { id: result.data.id };
+}
+
+// Approve, reject, archive… one product or several. Stops at the first failure.
+export async function setProductStatusAction(
+  ids: string[],
+  status: ProductStatus,
+  rejectionReason?: string,
+): Promise<ActionResult> {
+  await requireAdmin();
+  for (const id of ids) {
+    const result = await adminApiSend("PATCH", `/admin/products/${id}/status`, { status, rejectionReason });
+    if (!result.ok) {
+      revalidatePath("/products");
+      return { error: ids.length > 1 ? `Stopped: ${result.error}` : result.error };
+    }
+  }
+  revalidatePath("/products");
+  return {};
+}
+
+// Delete one product or several. The API refuses products that have orders (archive those).
+export async function deleteProductsAction(ids: string[]): Promise<ActionResult> {
+  await requireAdmin();
+  const failed: string[] = [];
+  for (const id of ids) {
+    const result = await adminApiSend("DELETE", `/admin/products/${id}`);
+    if (!result.ok) failed.push(result.error);
+  }
+  revalidatePath("/products");
+  if (failed.length === 0) return {};
+  return {
+    error:
+      ids.length === 1
+        ? failed[0]
+        : `${ids.length - failed.length} deleted, ${failed.length} not: ${failed[0]}`,
+  };
 }
