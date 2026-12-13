@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import ProductImage from "../ProductImage";
 import AddToCartButton from "../cart/AddToCartButton";
-import { getCategory, type Product } from "@/lib/data";
+import type { Product } from "@/lib/data";
 import { discountPercent, formatBDT } from "@/lib/format";
 
 export const cardVariants: Variants = {
@@ -37,7 +37,7 @@ function Price({ product }: { product: Product }) {
 
 export default function ProductCard({ product, view = "grid" }: { product: Product; view?: "grid" | "list" }) {
   const href = `/shop/${product.slug}`;
-  const category = getCategory(product.category)?.name;
+  const category = product.categoryName;
 
   if (view === "list") {
     return (

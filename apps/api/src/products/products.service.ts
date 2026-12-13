@@ -36,7 +36,9 @@ export type PublicListQuery = {
   limit: number;
   q?: string;
   category?: string; // slug
-  sort?: 'newest' | 'price-asc' | 'price-desc' | 'rating' | 'best-selling';
+  featured?: boolean; // only products marked featured
+  onSale?: boolean; // only products with an old price (a discount)
+  sort?: 'newest' | 'price-asc' | 'price-desc' | 'rating' | 'best-selling' | 'popular';
 };
 
 export type AdminListQuery = {
@@ -56,6 +58,7 @@ const SORTS: Record<NonNullable<PublicListQuery['sort']>, Prisma.ProductOrderByW
   'price-desc': [{ price: 'desc' }],
   rating: [{ rating: 'desc' }, { reviewCount: 'desc' }],
   'best-selling': [{ soldCount: 'desc' }],
+  popular: [{ viewCount: 'desc' }, { soldCount: 'desc' }],
 };
 
 // "Stainless Steel Kettle 1.8L" → "stainless-steel-kettle-1-8l"
@@ -95,6 +98,8 @@ export class ProductsService {
       ...(query.category && {
         category: { OR: [{ slug: query.category }, { parent: { slug: query.category } }] },
       }),
+      ...(query.featured && { isFeatured: true }),
+      ...(query.onSale && { oldPrice: { not: null } }),
     };
     return this.list(where, SORTS[query.sort ?? 'newest'] ?? SORTS.newest, query.page, query.limit);
   }

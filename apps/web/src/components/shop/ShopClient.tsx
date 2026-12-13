@@ -7,7 +7,8 @@ import { Search, SlidersHorizontal, LayoutGrid, List, X, PackageSearch, ChevronL
 import FilterSidebar, { type Filters } from "./FilterSidebar";
 import ProductCard from "./ProductCard";
 import Select from "@/components/Select";
-import { categories, getCategory, type CategorySlug, type Product } from "@/lib/data";
+import type { CategorySlug, Product } from "@/lib/data";
+import { useCategories } from "@/components/CatalogProvider";
 import { discountPercent, formatBDT } from "@/lib/format";
 
 const SORT_OPTIONS = [
@@ -29,6 +30,7 @@ export default function ShopClient({
   products: Product[];
   initial: { query: string; categories: CategorySlug[]; sort: SortValue };
 }) {
+  const categories = useCategories();
   const priceCeiling = useMemo(
     () => Math.ceil(Math.max(...products.map((p) => p.price), 100) / 50) * 50,
     [products],
@@ -57,7 +59,7 @@ export default function ShopClient({
     const q = query.trim().toLowerCase();
     const result = products.filter((p) => {
       if (q) {
-        const haystack = `${p.name} ${getCategory(p.category)?.name ?? ""} ${p.description}`.toLowerCase();
+        const haystack = `${p.name} ${p.categoryName} ${p.description}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       if (filters.categories.length && !filters.categories.includes(p.category)) return false;
@@ -69,7 +71,7 @@ export default function ShopClient({
     const byDiscount = (p: Product) => discountPercent(p.price, p.regularPrice) ?? 0;
     switch (sort) {
       case "newest":
-        return [...result].sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
+        return [...result].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       case "price-asc":
         return [...result].sort((a, b) => a.price - b.price);
       case "price-desc":
@@ -77,20 +79,21 @@ export default function ShopClient({
       case "discount":
         return [...result].sort((a, b) => byDiscount(b) - byDiscount(a));
       default:
-        return result;
+        // Featured products first, then the newest
+        return [...result].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
     }
   }, [products, query, filters, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const singleCategory = filters.categories.length === 1 ? getCategory(filters.categories[0]) : undefined;
+  const singleCategory = filters.categories.length === 1 ? categories.find((c) => c.slug === filters.categories[0]) : undefined;
   const heading = singleCategory?.name ?? (query ? `Results for “${query}”` : "All Products");
 
   const activeChips = [
     ...filters.categories.map((slug) => ({
       key: `cat-${slug}`,
-      label: getCategory(slug)?.name ?? slug,
+      label: categories.find((c) => c.slug === slug)?.name ?? slug,
       onRemove: () => updateFilters({ ...filters, categories: filters.categories.filter((c) => c !== slug) }),
     })),
     ...(filters.maxPrice < priceCeiling

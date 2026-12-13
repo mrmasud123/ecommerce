@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Banknote, ShieldCheck, Truck, RotateCcw } from "lucide-react";
 import PageShell from "@/components/content/PageShell";
-import { categories } from "@/lib/data";
+import { getCategories } from "@/lib/catalog";
 import { categoryStyle } from "@/lib/category-style";
 import { site } from "@/lib/site";
 
@@ -15,7 +15,8 @@ const promises = [
   { icon: RotateCcw, title: `${site.returns.days}-day easy return`, desc: "Damaged, faulty or wrong item? We will replace it or refund you." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const categories = await getCategories();
   return (
     <PageShell
       title="About Us"
@@ -38,7 +39,7 @@ export default function AboutPage() {
           <h2 className="text-xl font-bold text-ink">What we sell</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {categories.map((c) => {
-              const s = categoryStyle[c.slug];
+              const s = categoryStyle(c.slug);
               return (
                 <Link
                   key={c.slug}

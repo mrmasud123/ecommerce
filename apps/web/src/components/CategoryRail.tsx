@@ -1,8 +1,12 @@
 import Link from "next/link";
-import { categories, products } from "@/lib/data";
+import { getCategories } from "@/lib/catalog";
 import { categoryStyle } from "@/lib/category-style";
 
-export default function CategoryRail() {
+export default async function CategoryRail() {
+  // Empty categories would lead to an empty shop page, so they are left out
+  const categories = (await getCategories()).filter((c) => c.productCount > 0);
+  if (categories.length === 0) return null;
+
   return (
     <section className="container-x py-8">
       <div className="mb-4 flex items-end justify-between">
@@ -17,8 +21,8 @@ export default function CategoryRail() {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
         {categories.map((c) => {
-          const { icon: Icon, tile, iconColor } = categoryStyle[c.slug];
-          const count = products.filter((p) => p.category === c.slug).length;
+          const { icon: Icon, tile, iconColor } = categoryStyle(c.slug);
+          const count = c.productCount;
           return (
             <Link
               key={c.slug}
@@ -30,7 +34,7 @@ export default function CategoryRail() {
               </span>
               <span>
                 <span className="block text-sm font-semibold leading-tight text-ink group-hover:text-brand">{c.name}</span>
-                <span className="mt-0.5 block text-[11px] text-muted">{count} products</span>
+                <span className="mt-0.5 block text-[11px] text-muted">{count === 1 ? "1 product" : `${count} products`}</span>
               </span>
             </Link>
           );

@@ -6,6 +6,12 @@ export type Category = {
   slug: string;
   name: string;
   parentId?: string; // set on sub-categories
+  // Sent by GET /api/categories for the storefront's category tiles and menus
+  description?: string;
+  imageUrl?: string;
+  icon?: string; // lucide icon name, used when there is no image
+  isFeatured?: boolean;
+  productCount?: number; // products on sale; a top-level category includes its sub-categories'
 };
 
 // Everything about a category, for the admin panel (GET /api/admin/categories).

@@ -9,7 +9,8 @@ import { loginAction, registerAction, type AuthFormState } from "@/app/actions/a
 
 type Mode = "login" | "signup";
 
-export default function AuthCard({ initialMode = "login" }: { initialMode?: Mode }) {
+// next: where to go after logging in or signing up, e.g. "/checkout" (default: my account)
+export default function AuthCard({ initialMode = "login", next }: { initialMode?: Mode; next?: string }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
@@ -21,9 +22,9 @@ export default function AuthCard({ initialMode = "login" }: { initialMode?: Mode
   const state = mode === "login" ? loginState : registerState;
   const pending = mode === "login" ? loginPending : registerPending;
 
-  function switchTo(next: Mode) {
-    setMode(next);
-    router.push(`/${next}`, { scroll: false });
+  function switchTo(to: Mode) {
+    setMode(to);
+    router.push(next ? `/${to}?next=${encodeURIComponent(next)}` : `/${to}`, { scroll: false });
   }
 
   return (
@@ -73,6 +74,7 @@ export default function AuthCard({ initialMode = "login" }: { initialMode?: Mode
             </p>
 
             <form action={mode === "login" ? loginFormAction : registerFormAction} className="mt-6 space-y-4">
+              {next && <input type="hidden" name="next" value={next} />}
               {state.error && (
                 <p role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-600">
                   {state.error}

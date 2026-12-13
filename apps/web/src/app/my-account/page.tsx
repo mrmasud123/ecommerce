@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Package, User, ShoppingBag, ChevronRight } from "lucide-react";
 import AccountLayout from "@/components/account/AccountLayout";
 import { getCurrentUser } from "@/lib/session";
-import { orders } from "@/lib/orders";
+import { getMyOrders } from "@/lib/orders";
 import { formatBDT } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -14,7 +14,7 @@ export default async function MyAccountPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login"); // no session, or it expired
 
-  const recent = orders.slice(0, 3);
+  const recent = (await getMyOrders()).slice(0, 3);
 
   return (
     <AccountLayout title="My Account" subtitle={`Welcome back, ${user.name}.`}>

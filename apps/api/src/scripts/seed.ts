@@ -3,6 +3,7 @@
 // Usage (from the repo root):
 //   npm run db:seed --workspace=api            # run every seeder
 //   npm run db:seed --workspace=api -- admin   # run only the named seeders
+//   npm run db:seed --workspace=api -- demo    # add the demo catalogue (never runs on its own)
 //
 // Seeders are listed in src/database/seeders/index.ts. Uses SUPABASE_DB_URL from apps/api/.env.
 import { NestFactory } from '@nestjs/core';
@@ -19,7 +20,7 @@ if (unknown.length) {
 const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error'] });
 try {
   for (const seeder of seeders) {
-    if (only.length && !only.includes(seeder.name)) continue;
+    if (only.length ? !only.includes(seeder.name) : seeder.optional) continue;
     console.log(`Seeding ${seeder.name}...`);
     await seeder.run(app);
   }

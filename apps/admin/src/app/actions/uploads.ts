@@ -8,7 +8,7 @@ export type UploadResult = { url: string } | { error: string };
 
 // Send an image picked in the browser to the API, which saves it and returns its link.
 // formData: "file" (the image). folder: which uploads folder it goes in.
-export async function uploadImageAction(folder: "products" | "categories", formData: FormData): Promise<UploadResult> {
+export async function uploadImageAction(folder: "products" | "categories" | "banners", formData: FormData): Promise<UploadResult> {
   await requireAdmin();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose an image to upload." };

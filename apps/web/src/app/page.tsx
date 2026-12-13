@@ -8,24 +8,32 @@ import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import Reveal from "@/components/Reveal";
-import { homeSections, productsInSection, type HomeSection } from "@/lib/data";
+import { homeSections, type HomeSection } from "@/lib/data";
+import { getHeroSlides, getSectionProducts } from "@/lib/catalog";
 
-// Each product belongs to exactly one homepage section, so nothing is shown twice.
-function section(id: HomeSection) {
+// Products for one home page row, from the API (see SECTION_QUERY in lib/catalog.ts)
+async function loadSection(id: HomeSection) {
   const meta = homeSections.find((s) => s.id === id)!;
-  return { title: meta.title, subtitle: meta.subtitle, products: productsInSection(id) };
+  return { title: meta.title, subtitle: meta.subtitle, products: await getSectionProducts(id) };
 }
 
-export default function Home() {
+export default async function Home() {
+  const [heroSlides, [featured, bestSellers, trending, newArrivals, offers]] = await Promise.all([
+    getHeroSlides(),
+    Promise.all((["featured", "best-sellers", "trending", "new-arrivals", "special-offers"] as const).map(loadSection)),
+  ]);
+
   return (
     <>
       <Header />
 
       <main className="flex-1 pb-4">
         {/* Hero is above the fold, so it animates on first paint, not on scroll */}
-        <Reveal>
-          <HeroSlider />
-        </Reveal>
+        {heroSlides.length > 0 && (
+          <Reveal>
+            <HeroSlider slides={heroSlides} />
+          </Reveal>
+        )}
 
         <Reveal>
           <CategoryRail />
@@ -34,27 +42,29 @@ export default function Home() {
 
 
         <Reveal>
-          <ProductRail {...section("featured")} draggable />
+          {featured.products.length > 0 && <ProductRail {...featured} draggable />}
         </Reveal>
 
         <Reveal>
-          <ProductRail {...section("best-sellers")} draggable />
+          {bestSellers.products.length > 0 && <ProductRail {...bestSellers} draggable />}
         </Reveal>
 
         <Reveal>
-          <ProductRail {...section("trending")} draggable />
+          {trending.products.length > 0 && <ProductRail {...trending} draggable />}
         </Reveal>
 
 
         <Reveal>
-          <ProductRail {...section("new-arrivals")} viewAllHref="/shop?sort=newest" draggable />
+          {newArrivals.products.length > 0 && (
+            <ProductRail {...newArrivals} viewAllHref="/shop?sort=newest" draggable />
+          )}
         </Reveal>
         <Reveal>
           <FeatureStrip />
         </Reveal>
 
         <Reveal>
-          <SpecialOffers {...section("special-offers")} />
+          {offers.products.length > 0 && <SpecialOffers {...offers} />}
         </Reveal>
       </main>
 

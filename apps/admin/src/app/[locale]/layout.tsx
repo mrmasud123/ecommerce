@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/context/theme-context";
 import { isRtl } from "@/i18n/languages";
@@ -47,6 +48,7 @@ export default async function RootLayout({
           <ThemeProvider>
             <DirectionProvider direction={rtl ? "rtl" : "ltr"}>
               <TooltipProvider>{children}</TooltipProvider>
+              <Toaster />
             </DirectionProvider>
           </ThemeProvider>
         </NextIntlClientProvider>

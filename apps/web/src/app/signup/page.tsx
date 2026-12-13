@@ -3,6 +3,8 @@ import AuthCard from "@/components/auth/AuthCard";
 
 export const metadata: Metadata = { title: "Create account" };
 
-export default function SignupPage() {
-  return <AuthCard initialMode="signup" />;
+// /signup?next=/checkout comes back to the checkout after signing up
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <AuthCard initialMode="signup" next={next} />;
 }

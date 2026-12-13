@@ -25,6 +25,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -55,15 +56,15 @@ const columnHelper = createColumnHelper<typeof features, Product>();
 // Columns the admin can hide, with the label shown in the "Columns" menu
 const HIDEABLE: Record<string, string> = {
   category: "Category",
-  vendorName: "Vendor",
+  // vendorName: "Vendor",
   price: "Price",
   stock: "Stock",
   status: "Status",
-  isFeatured: "Featured",
+  // isFeatured: "Featured",
   soldCount: "Sold",
   rating: "Rating",
-  createdAt: "Created",
-  updatedAt: "Updated",
+  // createdAt: "Created",
+  // updatedAt: "Updated",
 };
 
 // Header and cell padding / width per column
@@ -71,15 +72,15 @@ const COLUMN_CLASS: Record<string, string> = {
   select: "w-12 ps-5 pe-0 sm:ps-6",
   name: "min-w-72",
   category: "min-w-36",
-  vendorName: "min-w-36",
+  // vendorName: "min-w-36",
   price: "min-w-28 text-end",
   stock: "min-w-32",
   status: "min-w-28",
-  isFeatured: "w-24 text-center",
+  // isFeatured: "w-24 text-center",
   soldCount: "w-20 text-end",
   rating: "min-w-24",
-  createdAt: "min-w-28",
-  updatedAt: "min-w-28",
+  // createdAt: "min-w-28",
+  // updatedAt: "min-w-28",
   actions: "w-14 pe-5 sm:pe-6 text-end",
 };
 
@@ -233,11 +234,11 @@ export default function ProductTable({ data, counts, categoryOptions, vendorOpti
           enableSorting: false,
           cell: ({ getValue }) => <span className="text-gray-700 dark:text-gray-300">{getValue()}</span>,
         }),
-        columnHelper.accessor("vendorName", {
-          header: "Vendor",
-          enableSorting: false,
-          cell: ({ getValue }) => <span className="text-gray-700 dark:text-gray-300">{getValue()}</span>,
-        }),
+        // columnHelper.accessor("vendorName", {
+        //   header: "Vendor",
+        //   enableSorting: false,
+        //   cell: ({ getValue }) => <span className="text-gray-700 dark:text-gray-300">{getValue()}</span>,
+        // }),
         columnHelper.accessor("price", {
           header: "Price",
           cell: ({ row }) => (
@@ -277,16 +278,16 @@ export default function ProductTable({ data, counts, categoryOptions, vendorOpti
           enableSorting: false,
           cell: ({ getValue }) => <ProductStatusBadge status={getValue()} />,
         }),
-        columnHelper.accessor("isFeatured", {
-          header: "Featured",
-          enableSorting: false,
-          cell: ({ getValue }) =>
-            getValue() ? (
-              <StarFilledIcon className="mx-auto size-4 text-amber-400" aria-label="Featured" />
-            ) : (
-              <span className="text-gray-300 dark:text-gray-600">—</span>
-            ),
-        }),
+        // columnHelper.accessor("isFeatured", {
+        //   header: "Featured",
+        //   enableSorting: false,
+        //   cell: ({ getValue }) =>
+        //     getValue() ? (
+        //       <StarFilledIcon className="mx-auto size-4 text-amber-400" aria-label="Featured" />
+        //     ) : (
+        //       <span className="text-gray-300 dark:text-gray-600">—</span>
+        //     ),
+        // }),
         columnHelper.accessor("soldCount", {
           header: "Sold",
           cell: ({ getValue }) => <span className="text-gray-700 dark:text-gray-300">{getValue()}</span>,
@@ -304,14 +305,14 @@ export default function ProductTable({ data, counts, categoryOptions, vendorOpti
               <span className="text-xs text-gray-400">No reviews</span>
             ),
         }),
-        columnHelper.accessor("createdAt", {
-          header: "Created",
-          cell: ({ getValue }) => <span className="text-gray-500 dark:text-gray-400">{formatDate(getValue())}</span>,
-        }),
-        columnHelper.accessor("updatedAt", {
-          header: "Updated",
-          cell: ({ getValue }) => <span className="text-gray-500 dark:text-gray-400">{formatDate(getValue())}</span>,
-        }),
+        // columnHelper.accessor("createdAt", {
+        //   header: "Created",
+        //   cell: ({ getValue }) => <span className="text-gray-500 dark:text-gray-400">{formatDate(getValue())}</span>,
+        // }),
+        // columnHelper.accessor("updatedAt", {
+        //   header: "Updated",
+        //   cell: ({ getValue }) => <span className="text-gray-500 dark:text-gray-400">{formatDate(getValue())}</span>,
+        // }),
         columnHelper.display({
           id: "actions",
           enableSorting: false,
@@ -406,19 +407,22 @@ export default function ProductTable({ data, counts, categoryOptions, vendorOpti
                 Columns
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-52">
-                <DropdownMenuLabel>Show columns</DropdownMenuLabel>
-                {table
-                  .getAllLeafColumns()
-                  .filter((column) => column.getCanHide())
-                  .map((column) => (
-                    <DropdownMenuCheckboxItem
-                      key={column.id}
-                      checked={column.getIsVisible()}
-                      onCheckedChange={(checked) => column.toggleVisibility(Boolean(checked))}
-                    >
-                      {HIDEABLE[column.id] ?? column.id}
-                    </DropdownMenuCheckboxItem>
-                  ))}
+                {/* Base UI needs a group label to sit inside a group */}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Show columns</DropdownMenuLabel>
+                  {table
+                    .getAllLeafColumns()
+                    .filter((column) => column.getCanHide())
+                    .map((column) => (
+                      <DropdownMenuCheckboxItem
+                        key={column.id}
+                        checked={column.getIsVisible()}
+                        onCheckedChange={(checked) => column.toggleVisibility(Boolean(checked))}
+                      >
+                        {HIDEABLE[column.id] ?? column.id}
+                      </DropdownMenuCheckboxItem>
+                    ))}
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
             <Button render={<Link href="/products/new" />} nativeButton={false}>
@@ -580,12 +584,14 @@ function RowActions({
           Edit
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Change status</DropdownMenuLabel>
-        {PRODUCT_STATUSES.filter((s) => s.value !== product.status).map((s) => (
-          <DropdownMenuItem key={s.value} onClick={() => onStatus(s.value)}>
-            {s.value === "ACTIVE" && product.status === "PENDING" ? "Approve" : s.label}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Change status</DropdownMenuLabel>
+          {PRODUCT_STATUSES.filter((s) => s.value !== product.status).map((s) => (
+            <DropdownMenuItem key={s.value} onClick={() => onStatus(s.value)}>
+              {s.value === "ACTIVE" && product.status === "PENDING" ? "Approve" : s.label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={onDelete}>
           <TrashBinIcon className="size-4" />

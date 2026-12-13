@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ShopClient, { type SortValue } from "@/components/shop/ShopClient";
-import { categories, products, type CategorySlug } from "@/lib/data";
+import { getAllProducts, getCategories } from "@/lib/catalog";
 import Newsletter from "@/components/Newsletter";
 import MobileBottomNav from "@/components/MobileBottomNav";
 
@@ -25,9 +25,11 @@ export default async function ShopPage({
   const category = first(params.category);
   const sort = first(params.sort);
 
+  const [products, categories] = await Promise.all([getAllProducts(), getCategories()]);
+
   const initial = {
     query,
-    categories: categories.some((c) => c.slug === category) ? [category as CategorySlug] : [],
+    categories: categories.some((c) => c.slug === category) ? [category] : [],
     sort: (SORTS as string[]).includes(sort) ? (sort as SortValue) : "featured",
   };
 

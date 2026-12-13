@@ -1,20 +1,22 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { getProduct, type Product } from "@/lib/data";
+import type { Product } from "@/lib/data";
 
 // The shopping cart, saved in the browser (localStorage) so it survives page reloads.
-// When orders move to the API, checkout sends these lines to the server.
+// Each line keeps a copy of what the cart shows (name, price, photo, stock). When orders move
+// to the API, checkout sends the slugs and quantities and the server checks prices and stock.
 
-type StoredLine = { slug: string; qty: number };
-export type CartLine = { product: Product; qty: number };
+export type CartProduct = Pick<Product, "id" | "slug" | "name" | "category" | "categoryName" | "price" | "regularPrice" | "stock" | "image">;
+type StoredLine = { product: CartProduct; qty: number };
+export type CartLine = StoredLine;
 
 type CartContextValue = {
   lines: CartLine[];
   count: number; // total number of items
   subtotal: number; // BDT
   ready: boolean; // false until the saved cart has been loaded
-  add: (slug: string, qty?: number) => void;
+  add: (product: CartProduct, qty?: number) => void;
   setQty: (slug: string, qty: number) => void;
   remove: (slug: string) => void;
   clear: () => void;
@@ -26,7 +28,8 @@ const CartContext = createContext<CartContextValue | null>(null);
 function readStorage(): StoredLine[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    // Lines saved before the catalogue came from the API had no product copy: drop them
+    return Array.isArray(parsed) ? parsed.filter((l) => l?.product?.slug && l.qty > 0) : [];
   } catch {
     return [];
   }
@@ -52,41 +55,42 @@ export default function CartProvider({ children }: { children: React.ReactNode }
     }
   }, [stored, ready]);
 
-  const lines = useMemo(
-    () =>
-      stored
-        .map((l) => ({ product: getProduct(l.slug), qty: l.qty }))
-        .filter((l): l is CartLine => Boolean(l.product)),
-    [stored],
-  );
+  const lines = stored;
 
   const setQty = useCallback((slug: string, qty: number) => {
+    setStored((prev) =>
+      prev.flatMap((l) => {
+        if (l.product.slug !== slug) return [l];
+        const next = Math.min(Math.max(qty, 0), l.product.stock);
+        return next > 0 ? [{ ...l, qty: next }] : [];
+      }),
+    );
+  }, []);
+
+  const add = useCallback((product: CartProduct, qty = 1) => {
+    // Keep only what the cart shows, with the latest price and stock
+    const copy: CartProduct = {
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      category: product.category,
+      categoryName: product.categoryName,
+      price: product.price,
+      regularPrice: product.regularPrice,
+      stock: product.stock,
+      image: product.image,
+    };
     setStored((prev) => {
-      const stock = getProduct(slug)?.stock ?? 0;
-      const next = Math.min(Math.max(qty, 0), stock);
-      if (next <= 0) return prev.filter((l) => l.slug !== slug);
-      return prev.some((l) => l.slug === slug)
-        ? prev.map((l) => (l.slug === slug ? { ...l, qty: next } : l))
-        : [...prev, { slug, qty: next }];
+      const current = prev.find((l) => l.product.slug === copy.slug)?.qty ?? 0;
+      const next = Math.min(current + qty, copy.stock);
+      if (next <= 0) return prev;
+      return current
+        ? prev.map((l) => (l.product.slug === copy.slug ? { product: copy, qty: next } : l))
+        : [...prev, { product: copy, qty: next }];
     });
   }, []);
 
-  const add = useCallback(
-    (slug: string, qty = 1) => {
-      setStored((prev) => {
-        const current = prev.find((l) => l.slug === slug)?.qty ?? 0;
-        const stock = getProduct(slug)?.stock ?? 0;
-        const next = Math.min(current + qty, stock);
-        if (next <= 0) return prev;
-        return current
-          ? prev.map((l) => (l.slug === slug ? { ...l, qty: next } : l))
-          : [...prev, { slug, qty: next }];
-      });
-    },
-    [],
-  );
-
-  const remove = useCallback((slug: string) => setStored((prev) => prev.filter((l) => l.slug !== slug)), []);
+  const remove = useCallback((slug: string) => setStored((prev) => prev.filter((l) => l.product.slug !== slug)), []);
   const clear = useCallback(() => setStored([]), []);
 
   const value = useMemo<CartContextValue>(

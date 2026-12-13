@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import Logo from "./Logo";
-import { categories } from "@/lib/data";
+import { getCategories } from "@/lib/catalog";
 import { site } from "@/lib/site";
 
 const companyLinks = [
@@ -54,7 +54,8 @@ function LinkColumn({ title, links }: { title: string; links: { name: string; hr
   );
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const categories = await getCategories();
   return (
     <footer className="bg-ink text-white/80">
       <div className="container-x grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-6">

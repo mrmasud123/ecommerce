@@ -21,7 +21,7 @@ export async function loginAction(_prev: AuthFormState, formData: FormData): Pro
   if ("error" in result) return { error: result.error, values: { email, remember } };
 
   await startSession(result.accessToken, remember);
-  redirect("/my-account");
+  redirect(safeNext(formData));
 }
 
 export async function registerAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -38,12 +38,20 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
   if ("error" in result) return { error: result.error, values: { name, email, terms } };
 
   await startSession(result.accessToken, true);
-  redirect("/my-account");
+  redirect(safeNext(formData));
 }
 
 export async function logoutAction() {
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/login");
+}
+
+// Where to go after login / signup. Only paths on this site ("/checkout"),
+// never another website ("//evil.com" or "https://…").
+function safeNext(formData: FormData) {
+  const next = String(formData.get("next") ?? "");
+  const isLocalPath = next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\");
+  return isLocalPath ? next : "/my-account";
 }
 
 async function callAuthApi(path: string, body: object): Promise<AuthResponse | { error: string }> {

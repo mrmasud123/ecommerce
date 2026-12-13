@@ -1,24 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Truck, MapPin, CreditCard, Package, XCircle } from "lucide-react";
+import { ChevronDown, Truck, MapPin, CreditCard, Package, XCircle, Undo2 } from "lucide-react";
 import ProductImage from "../ProductImage";
 import type { Order } from "@/lib/orders";
 import { formatBDT } from "@/lib/format";
 
 const statusStyle: Record<Order["status"], string> = {
-  Delivered: "bg-emerald-50 text-emerald-600",
+  Pending: "bg-amber-50 text-amber-600",
+  Confirmed: "bg-indigo-50 text-indigo-600",
+  Processing: "bg-indigo-50 text-indigo-600",
   Shipped: "bg-sky-50 text-sky-600",
-  Processing: "bg-amber-50 text-amber-600",
+  Delivered: "bg-emerald-50 text-emerald-600",
   Cancelled: "bg-rose-50 text-rose-500",
+  Returned: "bg-gray-100 text-gray-600",
 };
 
+// The progress bar: which step each status has reached (0 = not shown)
+const STEPS = ["Placed", "Confirmed", "Shipped", "Delivered"];
 const statusStep: Record<Order["status"], number> = {
-  Processing: 1,
-  Shipped: 2,
-  Delivered: 3,
+  Pending: 1,
+  Confirmed: 2,
+  Processing: 2,
+  Shipped: 3,
+  Delivered: 4,
   Cancelled: 0,
+  Returned: 0,
 };
 
 export default function OrderCard({ order }: { order: Order }) {
@@ -66,10 +75,10 @@ export default function OrderCard({ order }: { order: Order }) {
           >
             <div className="p-5">
               {/* Tracking progress */}
-              {order.status !== "Cancelled" ? (
+              {statusStep[order.status] > 0 ? (
                 <div className="mb-6">
                   <div className="flex items-center justify-between">
-                    {["Processing", "Shipped", "Delivered"].map((step, i) => {
+                    {STEPS.map((step, i) => {
                       const stepIndex = i + 1;
                       const reached = stepIndex <= statusStep[order.status];
                       return (
@@ -86,7 +95,7 @@ export default function OrderCard({ order }: { order: Order }) {
                               {step}
                             </span>
                           </div>
-                          {i < 2 && (
+                          {i < STEPS.length - 1 && (
                             <div className={`mx-2 h-[2px] flex-1 rounded-full ${stepIndex < statusStep[order.status] ? "bg-ink" : "bg-gray-100"}`} />
                           )}
                         </div>
@@ -95,9 +104,13 @@ export default function OrderCard({ order }: { order: Order }) {
                   </div>
                   {order.tracking && (
                     <p className="mt-3 flex items-center gap-1.5 text-xs text-gray-500">
-                      <Truck size={12} /> Tracking ID: <span className="font-medium text-ink">{order.tracking}</span>
+                      <Truck size={12} /> Tracking: <span className="font-medium text-ink">{order.tracking}</span>
                     </p>
                   )}
+                </div>
+              ) : order.status === "Returned" ? (
+                <div className="mb-6 flex items-center gap-2 rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                  <Undo2 size={16} /> This order was returned.
                 </div>
               ) : (
                 <div className="mb-6 flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-500">
@@ -107,8 +120,8 @@ export default function OrderCard({ order }: { order: Order }) {
 
               {/* Items */}
               <div className="space-y-3">
-                {order.items.map((item) => (
-                  <div key={item.slug} className="flex items-center gap-3">
+                {order.items.map((item, i) => (
+                  <div key={i} className="flex items-center gap-3">
                     <ProductImage
                       src={item.image}
                       alt={item.name}
@@ -118,7 +131,13 @@ export default function OrderCard({ order }: { order: Order }) {
                       sizes="56px"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-1 text-sm font-medium text-ink">{item.name}</p>
+                      {item.slug ? (
+                        <Link href={`/shop/${item.slug}`} className="line-clamp-1 text-sm font-medium text-ink hover:text-brand">
+                          {item.name}
+                        </Link>
+                      ) : (
+                        <p className="line-clamp-1 text-sm font-medium text-ink">{item.name}</p>
+                      )}
                       <p className="text-xs text-gray-400">
                         {formatBDT(item.price)} × {item.qty}
                       </p>
@@ -133,6 +152,12 @@ export default function OrderCard({ order }: { order: Order }) {
                   <dt>Subtotal</dt>
                   <dd>{formatBDT(order.subtotal)}</dd>
                 </div>
+                {order.discount > 0 && (
+                  <div className="flex justify-between">
+                    <dt>Discount</dt>
+                    <dd>− {formatBDT(order.discount)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <dt>Delivery</dt>
                   <dd>{formatBDT(order.deliveryCharge)}</dd>

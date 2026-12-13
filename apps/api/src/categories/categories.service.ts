@@ -44,12 +44,35 @@ export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
   // Storefront and pickers: active categories whose parent (if any) is active too.
+  // productCount counts products on sale; a top-level category includes its sub-categories'.
   async listPublic(): Promise<Category[]> {
     const rows = await this.prisma.category.findMany({
       where: { isActive: true, OR: [{ parentId: null }, { parent: { isActive: true } }] },
-      select: { id: true, slug: true, name: true, parentId: true, sortOrder: true },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        parentId: true,
+        sortOrder: true,
+        description: true,
+        imageUrl: true,
+        icon: true,
+        isFeatured: true,
+        _count: { select: { products: { where: { status: 'ACTIVE' } } } },
+      },
     });
-    return treeOrder(rows).map(({ id, slug, name, parentId }) => ({ id, slug, name, parentId: parentId ?? undefined }));
+    const own = (id: string) => rows.find((r) => r.id === id)?._count.products ?? 0;
+    return treeOrder(rows).map((r) => ({
+      id: r.id,
+      slug: r.slug,
+      name: r.name,
+      parentId: r.parentId ?? undefined,
+      description: r.description ?? undefined,
+      imageUrl: r.imageUrl ?? undefined,
+      icon: r.icon ?? undefined,
+      isFeatured: r.isFeatured,
+      productCount: own(r.id) + (r.parentId ? 0 : rows.filter((c) => c.parentId === r.id).reduce((n, c) => n + own(c.id), 0)),
+    }));
   }
 
   async listAdmin(): Promise<AdminCategory[]> {

@@ -4,5 +4,7 @@ import type { INestApplicationContext } from '@nestjs/common';
 // seeders run on every deploy, so they check what exists before inserting.
 export interface Seeder {
   name: string;
+  // Optional seeders (like demo data) run only when named: npm run db:seed --workspace=api -- demo
+  optional?: boolean;
   run(app: INestApplicationContext): Promise<void>;
 }

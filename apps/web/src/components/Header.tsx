@@ -6,7 +6,7 @@ import { Search, ShoppingCart, User, Phone, Menu, X, Banknote, Truck } from "luc
 import NavLink from "./NavLink";
 import Logo from "./Logo";
 import { useCart } from "./cart/CartProvider";
-import { categories } from "@/lib/data";
+import { useCategories } from "@/components/CatalogProvider";
 import { site } from "@/lib/site";
 
 const navLinks = [
@@ -39,6 +39,7 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { count } = useCart();
+  const categories = useCategories();
 
   return (
     <header className="sticky top-0 z-50 bg-surface shadow-sm">

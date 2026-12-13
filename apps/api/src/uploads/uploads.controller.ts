@@ -9,7 +9,7 @@ import { imageExtension } from './image-type.js';
 import { UPLOAD_DIR } from './upload-dir.js';
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
-const FOLDERS = ['categories', 'products'] as const;
+const FOLDERS = ['banners', 'categories', 'products'] as const;
 
 // The parts of a multer file we use (kept in memory, so `buffer` is set).
 type UploadedImage = { buffer: Buffer; size: number; originalname: string };

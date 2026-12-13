@@ -5,7 +5,6 @@ import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import ProductImage from "../ProductImage";
 import OrderSummary from "../OrderSummary";
 import { useCart } from "./CartProvider";
-import { getCategory } from "@/lib/data";
 import { formatBDT } from "@/lib/format";
 
 export default function CartView() {
@@ -46,7 +45,7 @@ export default function CartView() {
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[11px] text-muted">{getCategory(product.category)?.name}</p>
+                  <p className="text-[11px] text-muted">{product.categoryName}</p>
                   <Link href={`/shop/${product.slug}`} className="line-clamp-2 text-sm font-semibold text-ink hover:text-brand">
                     {product.name}
                   </Link>

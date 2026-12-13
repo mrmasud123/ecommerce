@@ -58,10 +58,6 @@ export default function OrderSuccess() {
         </a>
         .
       </p>
-      {/* TODO(phase 2): remove this note once orders are saved through the API. */}
-      <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
-        Demo: orders are not saved to the server yet.
-      </p>
       <Link href="/shop" className="mt-6 inline-block rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white hover:bg-brand-dark">
         Continue Shopping
       </Link>

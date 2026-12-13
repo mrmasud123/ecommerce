@@ -5,14 +5,15 @@ import { PackageOpen } from "lucide-react";
 import AccountLayout from "@/components/account/AccountLayout";
 import OrderCard from "@/components/account/OrderCard";
 import { getCurrentUser } from "@/lib/session";
-import { orders } from "@/lib/orders";
+import { getMyOrders } from "@/lib/orders";
 
 export const metadata: Metadata = { title: "My Orders" };
 
-// TODO(phase 2): load the user's orders from the API instead of lib/orders.ts.
+// The logged-in customer's orders, newest first. Orders placed as a guest don't show here.
 export default async function OrdersPage() {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/login?next=/my-account/orders");
+  const orders = await getMyOrders();
 
   return (
     <AccountLayout title="My Orders" subtitle="Track your orders and see your order history.">

@@ -19,6 +19,11 @@ export class UsersService {
     return this.prisma.user.create({ data });
   }
 
+  // Shown as "Last login" in the admin panel
+  recordLogin(id: string) {
+    return this.prisma.user.update({ where: { id }, data: { lastLoginAt: new Date() } });
+  }
+
   // Change a user's role (e.g. make someone an ADMIN). Returns null if no user has that email.
   async setRole(email: string, role: User['role']) {
     const user = await this.findByEmail(email);

@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { withToast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import { FolderIcon, TrashBinIcon, UploadIcon } from "@/icons";
 import { formatDate } from "@/lib/format";
@@ -107,13 +108,17 @@ export default function CategoryForm({
     };
 
     startSaving(async () => {
-      const result = await saveCategoryAction(category?.id ?? null, input);
+      const result = await withToast(saveCategoryAction(category?.id ?? null, input), {
+        loading: editing ? "Saving category…" : "Creating category…",
+        success: editing ? `“${input.name}” saved` : `“${input.name}” created`,
+        error: editing ? "Couldn't save the category" : "Couldn't create the category",
+      });
       if ("error" in result) return fail(result.error);
       if (editing) {
-        router.replace(`/categories/${result.id}?saved=1`);
+        router.replace(`/categories/${result.id}`);
         router.refresh();
       } else {
-        router.push(`/categories/${result.id}?created=1`);
+        router.push(`/categories/${result.id}`);
       }
     });
   }
@@ -124,7 +129,11 @@ export default function CategoryForm({
     if (!category) return;
     setConfirmDelete(false);
     startDeleting(async () => {
-      const result = await deleteCategoriesAction([category.id]);
+      const result = await withToast(deleteCategoriesAction([category.id]), {
+        loading: "Deleting category…",
+        success: `“${category.name}” deleted`,
+        error: "Couldn't delete the category",
+      });
       if (result.error) return fail(result.error);
       router.push("/categories");
     });

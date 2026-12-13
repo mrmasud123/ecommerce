@@ -25,7 +25,7 @@ export default function AddToCartButton({ product, className = "" }: { product: 
     <button
       type="button"
       onClick={() => {
-        add(product.slug);
+        add(product);
         setAdded(true);
         setTimeout(() => setAdded(false), 1500);
       }}

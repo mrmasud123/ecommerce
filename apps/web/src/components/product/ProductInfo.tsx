@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Minus, Plus, Truck, Check, ShoppingCart, Banknote, RotateCcw, Phone } from "lucide-react";
 import { useCart } from "../cart/CartProvider";
-import { getCategory, type Product } from "@/lib/data";
+import type { Product } from "@/lib/data";
 import { discountPercent, formatBDT } from "@/lib/format";
 import { site } from "@/lib/site";
 
@@ -18,16 +18,16 @@ export default function ProductInfo({ product }: { product: Product }) {
 
   const inStock = product.stock > 0;
   const discount = discountPercent(product.price, product.regularPrice);
-  const category = getCategory(product.category);
+  const category = { slug: product.category, name: product.categoryName };
 
   function addToCart() {
-    add(product.slug, qty);
+    add(product, qty);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
   }
 
   function buyNow() {
-    add(product.slug, qty);
+    add(product, qty);
     router.push("/checkout");
   }
 

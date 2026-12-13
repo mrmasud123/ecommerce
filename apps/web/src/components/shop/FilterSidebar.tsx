@@ -1,6 +1,7 @@
 "use client";
 
-import { categories, type CategorySlug } from "@/lib/data";
+import type { CategorySlug } from "@/lib/data";
+import { useCategories } from "@/components/CatalogProvider";
 import { categoryStyle } from "@/lib/category-style";
 import { formatBDT } from "@/lib/format";
 
@@ -21,6 +22,7 @@ export default function FilterSidebar({
   onClear: () => void;
   priceCeiling: number;
 }) {
+  const categories = useCategories();
   function toggleCategory(slug: CategorySlug) {
     const exists = filters.categories.includes(slug);
     onChange({
@@ -47,7 +49,7 @@ export default function FilterSidebar({
         <div className="space-y-1">
           {categories.map((c) => {
             const active = filters.categories.includes(c.slug);
-            const Icon = categoryStyle[c.slug].icon;
+            const Icon = categoryStyle(c.slug).icon;
             return (
               <button
                 key={c.slug}

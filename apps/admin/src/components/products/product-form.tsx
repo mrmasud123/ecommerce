@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { withToast } from "@/components/ui/toast";
 import { Link, useRouter } from "@/i18n/navigation";
 import { PlusIcon, TrashBinIcon } from "@/icons";
 import { formatDate } from "@/lib/format";
@@ -104,15 +105,20 @@ export default function ProductForm({
     };
 
     startSaving(async () => {
-      const result = await saveProductAction(product?.id ?? null, input);
+      const result = await withToast(saveProductAction(product?.id ?? null, input), {
+        loading: editing ? "Saving product…" : "Creating product…",
+        success: editing ? `“${input.name}” saved` : `“${input.name}” created`,
+        error: editing ? "Couldn't save the product" : "Couldn't create the product",
+      });
       if ("error" in result) return fail(result.error);
       // The page shows "Created" / "Saved" and reloads the product (new variant ids, SKUs made by the API…)
-      if (editing) {
-        router.replace(`/products/${result.id}?saved=1`);
-        router.refresh();
-      } else {
-        router.push(`/products/${result.id}?created=1`);
-      }
+      // if (editing) {
+      //   router.replace(`/products/${result.id}?saved=1`);
+      //   router.refresh();
+      // } else {
+      //   router.push(`/products/${result.id}?created=1`);
+      // }
+      router.push('/products');
     });
   }
 

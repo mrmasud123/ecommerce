@@ -3,6 +3,8 @@ import AuthCard from "@/components/auth/AuthCard";
 
 export const metadata: Metadata = { title: "Login" };
 
-export default function LoginPage() {
-  return <AuthCard initialMode="login" />;
+// /login?next=/checkout comes back to the checkout after logging in
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <AuthCard initialMode="login" next={next} />;
 }

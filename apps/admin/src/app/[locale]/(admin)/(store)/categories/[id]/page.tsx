@@ -11,16 +11,9 @@ import { authHeader, requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: `Edit Category | ${site.name} Admin` };
 
-export default async function EditCategoryPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; saved?: string }>;
-}) {
+export default async function EditCategoryPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const { created, saved } = await searchParams;
 
   const res = await fetch(`${API_URL}/admin/categories/${encodeURIComponent(id)}`, {
     headers: await authHeader(),
@@ -43,14 +36,6 @@ export default async function EditCategoryPage({
         </Badge>
         {category.parentName && <span className="text-sm text-gray-500 dark:text-gray-400">in {category.parentName}</span>}
       </div>
-      {(created || saved) && (
-        <div
-          role="status"
-          className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400"
-        >
-          {created ? "Category created. You can keep editing it here." : "Changes saved."}
-        </div>
-      )}
       {/* key: start the form fresh after a save brings new data */}
       <CategoryForm key={category.updatedAt} category={category} parents={parents} />
     </div>

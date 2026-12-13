@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Banknote, ShoppingBag, Lock } from "lucide-react";
+import { Banknote, ShoppingBag, Lock, UserRound } from "lucide-react";
 import ProductImage from "../ProductImage";
 import { useCart } from "./CartProvider";
+import { placeOrderAction } from "@/app/actions/orders";
 import { divisions, divisionNames } from "@/lib/bd-locations";
 import Select from "@/components/Select";
 import { formatBDT, isValidBdPhone } from "@/lib/format";
@@ -26,13 +27,15 @@ function Field({ label, error, children }: { label: string; error?: string; chil
   );
 }
 
-export default function CheckoutForm() {
+// user: the logged-in customer, or null for a guest. Both can place an order.
+export default function CheckoutForm({ user }: { user: { name: string; email: string } | null }) {
   const router = useRouter();
   const { lines, subtotal, ready, clear } = useCart();
   const [division, setDivision] = useState("");
   const [district, setDistrict] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState("");
 
   const zone: DeliveryZone = district === "Dhaka" ? "insideDhaka" : "outsideDhaka";
   const deliveryCharge = district ? site.delivery[zone].charge : 0;
@@ -52,7 +55,7 @@ export default function CheckoutForm() {
     );
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const get = (k: string) => String(data.get(k) ?? "").trim();
@@ -66,12 +69,33 @@ export default function CheckoutForm() {
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
-    // TODO(phase 2): send the order to the API (POST /api/orders) and use the order number it returns.
+    // The server checks prices and stock again, so only slugs and quantities are sent.
     setSubmitting(true);
-    const orderNo = `AE${Date.now().toString().slice(-8)}`;
+    setOrderError("");
+    const result = await placeOrderAction({
+      name: get("name"),
+      phone: get("phone"),
+      email: get("email") || undefined,
+      division,
+      district,
+      area: get("area") || undefined,
+      address: get("address"),
+      note: get("note") || undefined,
+      paymentMethod: "CASH_ON_DELIVERY",
+      items: lines.map((l) => ({ slug: l.product.slug, qty: l.qty })),
+    });
+
+    if ("error" in result) {
+      setOrderError(result.error);
+      setSubmitting(false);
+      return;
+    }
+
+    // The success page reads this to show the order number
+    const order = result.order;
     sessionStorage.setItem(
       "alimon-last-order",
-      JSON.stringify({ orderNo, name: get("name"), phone: get("phone"), total, payment: "Cash on Delivery" }),
+      JSON.stringify({ orderNo: order.orderNumber, name: order.name, phone: order.phone, total: order.total, payment: order.paymentMethod }),
     );
     clear();
     router.push("/order-success");
@@ -87,11 +111,35 @@ export default function CheckoutForm() {
       }}
       noValidate className="grid items-start gap-6 lg:grid-cols-[1fr_380px] lg:gap-8">
       <div className="space-y-6">
+        {/* Login is optional: guests can order with just their phone number */}
+        <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 text-sm">
+          <UserRound size={18} className="shrink-0 text-brand" />
+          {user ? (
+            <p className="text-ink">
+              Ordering as <span className="font-semibold">{user.name}</span>. This order will be saved to your account.
+            </p>
+          ) : (
+            <p className="text-muted">
+              Checking out as a guest. Have an account?{" "}
+              <Link href="/login?next=/checkout" className="font-semibold text-brand hover:underline">
+                Log in
+              </Link>{" "}
+              to save this order to it (optional).
+            </p>
+          )}
+        </div>
+
         <div className="rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h2 className="font-bold text-ink">Delivery Information</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <Field label="Full name *" error={errors.name}>
-              <input name="name" autoComplete="name" className={inputClass} aria-invalid={!!errors.name} />
+              <input
+                name="name"
+                autoComplete="name"
+                defaultValue={user?.name}
+                className={inputClass}
+                aria-invalid={!!errors.name}
+              />
             </Field>
             <Field label="Mobile number *" error={errors.phone}>
               <input
@@ -132,7 +180,7 @@ export default function CheckoutForm() {
               <input name="area" className={inputClass} placeholder="e.g. Mirpur" />
             </Field>
             <Field label="Email (optional)">
-              <input name="email" type="email" autoComplete="email" className={inputClass} />
+              <input name="email" type="email" autoComplete="email" defaultValue={user?.email} className={inputClass} />
             </Field>
             <div className="sm:col-span-2">
               <Field label="Full address *" error={errors.address}>
@@ -227,6 +275,11 @@ export default function CheckoutForm() {
           </dl>
         </div>
 
+        {orderError && (
+          <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">
+            {orderError}
+          </p>
+        )}
         <button
           type="submit"
           disabled={submitting}

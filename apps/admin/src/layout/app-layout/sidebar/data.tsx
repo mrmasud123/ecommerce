@@ -7,6 +7,7 @@ import {
   CalendarIcon,
   CartIcon,
   DollarIcon,
+  FileImageIcon,
   FolderIcon,
   GearIcon,
   GroupIcon,
@@ -24,6 +25,7 @@ import {
   TruckDeliveryIcon,
   UserCircleIcon,
   UserDollarIcon,
+  UserIcon,
   UsersIcon,
 } from "@/icons";
 import type { NavItem } from "./types";
@@ -62,7 +64,10 @@ export const navItems: NavItem[] = [
     icon: <UsersIcon className="size-6" />,
     key: "customers",
     show: true,
-    path: "/customers",
+    subItems: [
+      { key: "allCustomers", icon: <UserIcon className="size-5" />, show: true, path: "/customers" },
+      { key: "addCustomer", icon: <PlusIcon className="size-5" />, show: true, path: "/customers/new" },
+    ],
   },
   {
     icon: <UserDollarIcon className="size-6" />,
@@ -73,6 +78,12 @@ export const navItems: NavItem[] = [
       { key: "vendorRequests", icon: <InboxIcon className="size-5" />, show: true, path: "/vendors/requests" },
       { key: "payouts", icon: <BanknoteUndoIcon className="size-5" />, show: true, path: "/vendors/payouts" },
     ],
+  },
+  {
+    icon: <FileImageIcon className="size-6" />,
+    key: "heroSlides",
+    show: true,
+    path: "/banners",
   },
   {
     icon: <StarIcon className="size-6" />,

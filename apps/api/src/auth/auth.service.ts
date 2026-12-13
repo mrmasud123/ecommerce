@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { AuthResponse } from '@ecommerce/types';
 import type { User } from '../generated/prisma/client.js';
@@ -40,6 +40,11 @@ export class AuthService {
     if (!user || !valid) {
       throw new UnauthorizedException('Invalid email or password');
     }
+    // Checked after the password, so a wrong guess doesn't reveal that the account is blocked
+    if (user.status === 'BLOCKED') {
+      throw new ForbiddenException('This account is blocked. Please contact support.');
+    }
+    await this.users.recordLogin(user.id);
     return this.issueToken(user);
   }
 
